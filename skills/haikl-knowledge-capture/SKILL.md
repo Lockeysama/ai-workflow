@@ -24,7 +24,7 @@ haikl-knowledge-capture：搜索、去重、版本更新和写入
 haikl MCP
 ```
 
-HIL 是入库前的整理协议，不意味着每次都必须生成复杂 HTML。短记录优先使用结构清楚的 Markdown；长文、需要分享或打印的内容才使用 HIL HTML。
+HIL 是入库前的整理协议，不意味着每次都必须生成复杂 HTML。短记录优先使用结构清楚的 Markdown；长文或需要分享的内容才使用 HIL HTML。
 
 ## 先判断项目来源和文档分类
 

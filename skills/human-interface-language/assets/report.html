@@ -47,8 +47,7 @@
     .table-scroll,.diagram-canvas{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--paper)}table{width:100%;border-collapse:collapse;font-size:.9rem;text-align:left}caption{text-align:left;padding:12px 14px;color:var(--muted);font-size:.8rem}th,td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top;min-width:7rem}th{background:#f0f4f9;font-weight:650}tbody th{background:#f8fafd}
     figure{margin:0 0 20px}figcaption{font-size:.9rem;font-weight:500;margin-bottom:12px;color:var(--muted)}.diagram-status{color:var(--muted);font-size:.83rem}.diagram-canvas{padding:18px;background:#fafbfd}.diagram-canvas svg{display:block;min-width:32rem;max-width:100%;height:auto;margin:auto}
     pre{font:.82rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;background:#eef2f7;padding:14px;border-radius:7px;white-space:pre;max-width:100%;margin:12px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-    /* Screen only: printing shows collapsed evidence instead (see @media print). */
-    @media screen{details:not([open])>:not(summary){display:none}}
+    details:not([open])>:not(summary){display:none}
     /* Structural fallbacks also serve intentionally continuous prose. */
     .document-body>h2,.document-body>section:not(.section-panel)>h2{margin:32px 0 14px}
     .document-body>p,.document-body>section:not(.section-panel)>p{max-width:42em}
@@ -64,20 +63,6 @@
     /* Start with usable navigation in normal flow, including when scripts fail to start. */
     .toc:not([data-enhanced="true"]){position:static;width:auto;max-width:1120px;max-height:none;margin:0 auto 24px}
     .hil-tabs:not(.is-ready) .hil-tab-controls,.hil-tabs:not(.is-ready)>[role="tablist"]{display:none}
-    /* Print: every chapter on paper, controls off it, collapsed details open. Diagram source stays visible until its SVG rendered. */
-    @media print{
-      .toolbar,.toc-fab,.hil-tablist{display:none!important}
-      /* The scroll-positioned TOC is an overlay once its scripted collapse ran; the no-script list stays in flow and prints. */
-      .toc[data-enhanced="true"]{display:none!important}
-      .hil-tabs .section-panel:last-child{margin-bottom:0}
-      [role="tabpanel"][hidden]{display:block!important}
-      details::details-content{content-visibility:visible}
-      .diagram[data-rendered="true"] .diagram-source,.diagram[data-rendered="true"] .diagram-status{display:none!important}
-      .section-panel{box-shadow:none}
-      .section-head,.subsection,.step-list>li,tr,pre,figure,.callout,.decision-summary-item{break-inside:avoid}
-      .table-scroll,.diagram-canvas{overflow:visible}
-      main{max-width:none;padding:0}
-    }
   </style>
 </head>
 <body>
@@ -278,7 +263,7 @@
     toc.dataset.enhanced = 'true';
     if (!toc.id) { let id = 'hil-toc', i = 2; while (document.getElementById(id)) id = 'hil-toc-' + i++; toc.id = id; }
     const fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'toc-fab no-print';
+    fab.type = 'button'; fab.className = 'toc-fab';
     fab.setAttribute('aria-label', '收起目录'); fab.title = '收起目录'; fab.textContent = '☰';
     fab.setAttribute('aria-controls', toc.id);
     document.body.appendChild(fab);
@@ -345,21 +330,6 @@
   };
   window.addEventListener('hashchange', revealHashTarget);
   revealHashTarget();
-  // Print opens collapsed details so paper keeps the evidence; the reading state returns afterwards.
-  let restoreAfterPrint = null;
-  window.addEventListener('beforeprint', () => {
-    if (restoreAfterPrint) return;
-    const details = Array.from(document.querySelectorAll('details'));
-    restoreAfterPrint = { mode: currentMode, open: details.map(item => item.open) };
-    details.forEach(item => { item.open = true; });
-  });
-  window.addEventListener('afterprint', () => {
-    if (!restoreAfterPrint) return;
-    const { mode, open } = restoreAfterPrint;
-    restoreAfterPrint = null;
-    if (mode !== currentMode) return;
-    document.querySelectorAll('details').forEach((item, index) => { item.open = open[index] ?? item.open; });
-  });
   const figures = Array.from(document.querySelectorAll('.diagram'));
   if (!figures.length) return;
   figures.forEach(figure => { const canvas = figure.querySelector('.diagram-canvas'); if (canvas) canvas.tabIndex = 0; });

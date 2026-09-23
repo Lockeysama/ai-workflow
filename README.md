@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Cognitive Settlement | 把学习、工具、产品或现实取舍整理成可确认的判断：真正问题、依据缺口、暂时判断、边界与回看条件 | Codex：`$cognitive-settlement` |
 | Coding Decision Capture | 从编码、调试、评审或接口契约中提取可复用的技术决策，而不是全部实现细节 | Codex：`$coding-decision-capture` |
-| HIL · Human Interface Language | 面向人类理解与判断组织复杂回答，按需生成有分层、折叠、图表与悬浮目录的 HTML 文档 | Codex：`$human-interface-language` |
+| HIL · Human Interface Language | 在给出最终回答时组织交付内容：先判断读者要形成什么理解，需要富阅读时再生成有分层、折叠、图表与悬浮目录的 HTML 文档 | Codex：`$human-interface-language` |
 | HAIKL Knowledge Capture | 用 HIL 整理已有判断后，在明确保存意图下搜索、去重并写入 human ai knowledge | Codex：`$haikl-knowledge-capture` |
 
 ### 如何选择
@@ -21,12 +21,12 @@
 | --- | --- |
 | 这件事值不值得继续、该学什么、要不要做成工具 | `cognitive-settlement` |
 | 为什么这样实现、这次 PR / 排查里哪些判断以后还能用 | `coding-decision-capture` |
-| 需要同时看到结论、依据、边界、比较或可打印长文 | `human-interface-language` |
+| 需要同时看到结论、依据、边界或比较 | `human-interface-language` |
 | 「沉淀到 haikl / 写入知识库 / 已有则更新」 | `haikl-knowledge-capture` |
 
-短答留在对话里。HIL 固定阅读控件，校验结构完整性，保留内容与布局的选择空间。目录默认在右下角展开，悬浮球始终可见，点击同一个球切换展开与收起。结构错误阻止生成；长段落或自定义版式只给提示。
+短答留在对话里。HIL 是回答组织协议：AI 完成推理、准备给出最终回答时先判断读者要形成什么理解，再决定是整理后直接回答，还是生成 HTML。手动点名 HIL 或要求 HTML、报告、长文档时强制走 HTML 分支。HTML 分支固定阅读控件，校验结构完整性，保留内容与布局的选择空间；目录默认在右下角展开，悬浮球始终可见，点击同一个球切换展开与收起。结构错误阻止生成；长段落或自定义版式只给提示。
 
-HAIKL 是持久化适配层，不替代 CS / CDC 做原始判断。没有明确保存意图时可以给待入库草稿，但不调用写入工具。短记录优先结构清楚的 Markdown；长文、分享或打印才使用 HIL HTML。
+HAIKL 是持久化适配层，不替代 CS / CDC 做原始判断。没有明确保存意图时可以给待入库草稿，但不调用写入工具。短记录优先结构清楚的 Markdown；长文或分享才使用 HIL HTML。
 
 ## 安装
 

@@ -18,7 +18,7 @@ class HilTests(unittest.TestCase):
             output = hil.build(fragment, '标题')
             self.assertTrue(hil.inspect(output)[1]['ok'])
             self.assertEqual(hil.Parser(fragment).root.text().strip(),
-                             hil.Parser(hil.build(fragment, '', toc='none')).root.text().replace('长文模式','').replace('Tab 模式','').replace('源码模式','').replace('复制当前内容','').replace('复制源码','').replace('用于检查当前 HIL 产物的 HTML、样式和交互结构。','').replace('展开全部细节','').replace('收起全部细节','').replace('打印 / 保存 PDF','').strip())
+                             hil.Parser(hil.build(fragment, '', toc='none')).root.text().replace('长文模式','').replace('Tab 模式','').replace('源码模式','').replace('复制当前内容','').replace('复制源码','').replace('用于检查当前 HIL 产物的 HTML、样式和交互结构。','').replace('展开全部细节','').replace('收起全部细节','').strip())
 
     def test_warnings_do_not_rewrite_or_fail(self):
         prose = '有必要保留的完整论证。' * 100
@@ -67,7 +67,7 @@ class HilTests(unittest.TestCase):
 
     def test_initial_navigation_and_chapters_do_not_require_scripts(self):
         # Check the generated document contract, not CSS spelling or pixel choices.
-        # Alignment, fallback flow and print behavior need real browser checks.
+        # Alignment, fallback flow and interaction need real browser checks.
         for count in (2, 3):
             with self.subTest(chapters=count):
                 fragment = ''.join(
