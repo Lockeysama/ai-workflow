@@ -51,6 +51,14 @@ class ProtocolDocTests(unittest.TestCase):
             with self.subTest(doc_type=doc_type):
                 self.assertEqual(rows[doc_type], mainline)
 
+    def _assert_links_to(self, source: Path, target: Path):
+        links = re.findall(r'\]\(([^)]+)\)', source.read_text(encoding='utf-8'))
+        self.assertTrue(
+            any((source.parent / link.split('#')[0]).resolve() == target.resolve()
+                for link in links if '://' not in link and not link.startswith('#')),
+            f'{source.name} should link to {target.name}',
+        )
+
     def test_review_guidance_is_reachable_from_each_content_entry(self):
         review = HIL / 'references' / 'review-document.md'
         self.assertTrue(review.is_file())
@@ -58,9 +66,7 @@ class ProtocolDocTests(unittest.TestCase):
                      HIL / 'references' / 'design-guide.md',
                      HIL / 'references' / 'review-fidelity.md'):
             with self.subTest(entry=path.name):
-                links = re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8'))
-                self.assertTrue(any((path.parent / link.split('#')[0]).resolve() == review.resolve()
-                                    for link in links if '://' not in link and not link.startswith('#')))
+                self._assert_links_to(path, review)
 
     def test_branches_present(self):
         for branch in ['HTML 分支', '对话分支', '手动触发']:
@@ -77,6 +83,29 @@ class ProtocolDocTests(unittest.TestCase):
         generation = (HIL / 'references' / 'generation.md').read_text(encoding='utf-8')
         self.assertIn('可选用组件', generation)
         self.assertNotIn('为满足模板强行添加', generation)
+
+    def test_code_review_entry_and_template_are_reachable(self):
+        entry_doc = HIL / 'references' / 'code-review-entry.md'
+        body_tpl = HIL / 'assets' / 'code-review-body.html'
+        self.assertTrue(entry_doc.is_file())
+        self.assertTrue(body_tpl.is_file())
+        for path in (HIL / 'SKILL.md', HIL / 'references' / 'review-document.md'):
+            with self.subTest(entry=path.name):
+                self._assert_links_to(path, entry_doc)
+        self._assert_links_to(entry_doc, body_tpl)
+
+    def test_code_review_entry_preserves_core_boundaries(self):
+        text = (HIL / 'references' / 'code-review-entry.md').read_text(encoding='utf-8')
+        for marker in (
+            '用户显式传入路径', 'lt-xxx', '只报警告，不阻断', '总体需求基线',
+            '四维变更对比清单', '实际运行流程图', '交互时序图', '按严重等级分色降序排列',
+            '../code-review/SKILL.md', '../review-first-principles/SKILL.md', '内联最小降级标准',
+            'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, text)
+        generation = (HIL / 'references' / 'generation.md').read_text(encoding='utf-8')
+        self.assertIn('.hil/{entry}/', generation)
 
 
 if __name__ == '__main__':

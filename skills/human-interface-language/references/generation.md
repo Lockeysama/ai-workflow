@@ -12,13 +12,15 @@
 
 方案 Review 先按 [Review 文档组织](review-document.md)编排拟议方案、理由、现状复用、端间协作、协议和能力增量，再选择组件。技术说明样例的内部执行步骤不是 Review 的默认提纲；Review 的关键交互字段、返回含义和状态边界直接可见，完整字段字典与长示例再按需展开。其他文档仍沿用原有组织方式；生成器不根据标题中的 Review 一词自动改写正文。
 
+默认输出到当前项目根目录下的 `.hil/{entry}/<name>.<ext>`（按入口分目录，例如常规报告 `.hil/report/<name>.html`、方案沟通 Review `.hil/review-document/<name>.html`、代码与交付 Review `.hil/code-review/<name>.html`；用户显式指定路径时以用户为准）。`.hil/` 属于本地生成目录，不纳入版本管理。
+
 ```sh
 python3 "$HIL_DIR/scripts/hil.py" render \
   --content work/report-body.html \
   --title '方案比较与建议' \
   --summary '推荐方案及其关键适用条件。' \
-  --output outputs/report.html
-python3 "$HIL_DIR/scripts/hil.py" check outputs/report.html
+  --output .hil/report/report.html
+python3 "$HIL_DIR/scripts/hil.py" check .hil/report/report.html
 ```
 
 `render` 复用固定模板并先检查完整产物；有结构错误时不写出新文件、不覆盖已有报告。通过后原子替换输出文件。输入与输出不能是同一路径。

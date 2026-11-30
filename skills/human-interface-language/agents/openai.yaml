@@ -1,6 +1,6 @@
 interface:
   display_name: "HIL · Human Interface Language"
-  short_description: "围绕读者任务组织结论、依据与边界，核对改写保真，需要富阅读时再生成 HTML"
-  default_prompt: "使用 $human-interface-language：先明确读者要完成的判断，再组织内容并核对改写保真。方案 Review 侧重拟议方案与理由、现状复用、能力增量、端间交互和协议；其他文档沿用各自主线。需要富阅读时生成 HTML。"
+  short_description: "围绕读者任务组织结论、依据与边界，并作为方案与代码 Review 统一只读入口（默认双交付且不直接往 lt-xxx 落库）"
+  default_prompt: "使用 $human-interface-language：先明确读者要完成的判断，再组织内容并核对改写保真。方案 Review 侧重拟议方案与理由、现状复用、能力增量、端间交互和协议；代码或交付 Review 作为统一只读入口编排多视角审查，按标准模板交付 HTML 阅读版与 Markdown PR 版（不改代码、不直接往 lt-xxx 规格仓落库）；其他文档沿用各自主线。"
 policy:
   allow_implicit_invocation: true

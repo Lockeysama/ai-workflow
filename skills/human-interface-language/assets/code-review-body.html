@@ -1,0 +1,330 @@
+<!-- 代码与交付 Review 报告标准正文模板：按真实审查结果替换全部内容，不保留占位符，不随意重造骨架。标题、分类与摘要由 hil.py 参数生成。 -->
+
+<section class="section-panel" id="verdict" aria-labelledby="verdict-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">01</span>
+    <div>
+      <h2 id="verdict-title">合并建议与跨轴总览</h2>
+      <p>先看能否合并、必改阻断项、各审查轴状态，以及规格来源警告。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="callout warn">
+      <strong>规格来源与覆盖提示</strong>
+      <p>若未定位到规格文件或存在降级执行的审查维度，在此显式给出警告；无警告时删除本块。</p>
+    </div>
+
+    <div class="decision-summary" data-hil-decision-summary aria-label="合并判断摘要">
+      <div class="decision-summary-item" data-decision-role="conclusion">
+        <strong>合并结论</strong>
+        <p><span class="badge sev-p2">修改后合并</span> 用一句话说明为什么得出该结论（建议合并 / 修改后合并 / 暂缓合并）。</p>
+      </div>
+      <div class="decision-summary-item" data-decision-role="evidence">
+        <strong>审查基准</strong>
+        <p>说明仓库、分支/基准 commit、变更规模与实际执行的审查轴。</p>
+      </div>
+      <div class="decision-summary-item" data-decision-role="boundary">
+        <strong>覆盖边界</strong>
+        <p>说明规格来源状态、未运行或受限的检查项，避免把未验证当成已通过。</p>
+      </div>
+      <div class="decision-summary-item" data-decision-role="next">
+        <strong>后续收敛</strong>
+        <p>说明合前先修哪些项；若项目使用 lt-xxx 体系，写明确认后移交对应 lt-writing-* 收敛落库。</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <article class="inset">
+        <h3>合前必改（P0 / Blocker / P1 / 硬违背）</h3>
+        <ul>
+          <li><span class="badge sev-p0">Blocker</span> <strong>问题标题</strong>：简述影响与修复动作（见第 05 节详情）。</li>
+        </ul>
+      </article>
+      <aside class="inset">
+        <h3>可延后跟踪（P2 / P3 / Advisory）</h3>
+        <ul>
+          <li><span class="badge sev-p3">Advisory</span> <strong>建议标题</strong>：说明为什么可留待后续处理。</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="stat-grid" aria-label="各审查轴计数总览">
+      <div class="stat-card">
+        <div class="stat-head"><span class="stat-name">Defect</span><span class="badge sev-ok">无发现</span></div>
+        <div class="stat-num">0</div>
+        <p class="stat-sub">review-agent · 真实缺陷与回归</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head"><span class="stat-name">Standards</span><span class="badge sev-ok">无发现</span></div>
+        <div class="stat-num">0</div>
+        <p class="stat-sub">code-review · 仓内规范与坏味道</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head"><span class="stat-name">Spec</span><span class="badge sev-ok">已对齐</span></div>
+        <div class="stat-num">0</div>
+        <p class="stat-sub">code-review · 需求覆盖与越界</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head"><span class="stat-name">First-Principles</span><span class="badge sev-ok">无发现</span></div>
+        <div class="stat-num">0</div>
+        <p class="stat-sub">review-first-principles · 全局与反膨胀</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-panel" id="requirements" aria-labelledby="requirements-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">02</span>
+    <div>
+      <h2 id="requirements-title">总体需求与需求对齐分析</h2>
+      <p>所有审查维度共享同一份总体需求基线，并按条文逐项核对覆盖度与越界情况。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <dl class="rule-list">
+      <div class="rule-row"><dt>核心目标</dt><dd>说明本次改动要解决的真实问题。</dd></div>
+      <div class="rule-row"><dt>依据来源</dt><dd>标明来自显式路径、lt-xxx 规格仓、本仓 spec，还是基于变更反推（待确认）。</dd></div>
+      <div class="rule-row"><dt>明确非目标</dt><dd>列出本次不做的内容与硬约束边界。</dd></div>
+    </dl>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="需求逐条对齐表，可横向滚动">
+      <table>
+        <caption>逐条对照实现覆盖状态、越界改动与偏差依据</caption>
+        <thead>
+          <tr>
+            <th scope="col">条目</th>
+            <th scope="col">需求摘要</th>
+            <th scope="col">状态</th>
+            <th scope="col">实现依据或偏离说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">R1</th>
+            <td>核心验收点描述</td>
+            <td><span class="badge sev-ok">已覆盖</span></td>
+            <td>对应模块/文件与核实结果</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section-panel" id="changes" aria-labelledby="changes-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">03</span>
+    <div>
+      <h2 id="changes-title">变更分析：改前改后对比与运行链路</h2>
+      <p>逐模块说明改动初始目的、改前与改后差异、实际完成度，以及真实代码运行流程与交互时序。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="diff-list">
+      <article class="diff-card">
+        <div class="diff-head">
+          <h3>核心模块变更示例</h3>
+          <span class="badge sev-ok">完成度：已完成</span>
+          <code class="finding-loc">path/to/module</code>
+        </div>
+        <p class="diff-purpose"><strong>初始目的：</strong>说明为什么修改该模块，对应总体需求中的哪条痛点或约束。</p>
+        <div class="diff-grid">
+          <div class="diff-pane before">
+            <span class="diff-tag">改前 · Before</span>
+            <p>描述改动前的既有行为、局限或缺陷所在。</p>
+          </div>
+          <div class="diff-pane after">
+            <span class="diff-tag">改后 · After</span>
+            <p>描述改动后的新结构、行为变化以及对边界情况的处理。</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="subsection">
+      <h3>代码实际运行流程图（存在分支/状态流转时保留，简单改动可删除）</h3>
+      <figure class="diagram" aria-labelledby="runtime-flow-caption">
+        <figcaption id="runtime-flow-caption">实际运行主链与关键分支条件（节点与条件必须对应真实代码）。</figcaption>
+        <p class="diagram-status" role="status">图示尚未加载；可阅读上方说明或展开源码。</p>
+        <div class="diagram-canvas" role="img" aria-label="代码实际运行流程图" hidden></div>
+        <details class="diagram-source">
+          <summary>查看流程图 Mermaid 源码</summary>
+          <pre><code>flowchart LR
+  A["入口请求"] --> B{"条件判定"}
+  B -- "路径一" --> C["处理与校验"]
+  B -- "路径二" --> D["降级处理"]
+  C --> E["输出结果"]
+  D --> E</code></pre>
+        </details>
+      </figure>
+    </section>
+
+    <section class="subsection">
+      <h3>跨模块 / 端间交互时序图（涉及多方协作或异步回调时保留，否则删除）</h3>
+      <figure class="diagram" aria-labelledby="runtime-seq-caption">
+        <figcaption id="runtime-seq-caption">各参与方的触发顺序、等待条件与结果回传语义。</figcaption>
+        <p class="diagram-status" role="status">图示尚未加载；可阅读上方说明或展开源码。</p>
+        <div class="diagram-canvas" role="img" aria-label="跨模块交互时序图" hidden></div>
+        <details class="diagram-source">
+          <summary>查看时序图 Mermaid 源码</summary>
+          <pre><code>sequenceDiagram
+  participant Caller as 调用方
+  participant Entry as 入口模块
+  participant Worker as 执行模块
+  Caller->>Entry: 发起请求
+  Entry->>Worker: 调度子任务
+  Worker-->>Entry: 返回结构化结果
+  Entry-->>Caller: 汇总交付</code></pre>
+        </details>
+      </figure>
+    </section>
+  </div>
+</section>
+
+<section class="section-panel" id="design" aria-labelledby="design-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">04</span>
+    <div>
+      <h2 id="design-title">方案设计分析</h2>
+      <p>整合第一性原理全局视角：审视根因落点、模块深度、过度设计/过度防御与更优替代方案。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <p class="takeaway">2–4 句全局设计总评：整体方案是否治根因、是否克制、是否存在不可逆单向门风险。</p>
+    <div class="split">
+      <article class="inset">
+        <h3>反过度设计核查</h3>
+        <p>记录是否有假想抽象、多层纯转发、重复造轮子或顺手重构膨胀。</p>
+      </article>
+      <aside class="inset">
+        <h3>反过度防御核查</h3>
+        <p>记录是否有内部可信边界冗余判空、静默吞错或静默 fallback 掩盖故障。</p>
+      </aside>
+    </div>
+
+    <section class="subsection">
+      <h3>替代方案与改造成本评估</h3>
+      <p class="prose">仅在存在显著更优解法时填写本表；无显著更优方案时直接说明不硬凑。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="替代方案评估表，可横向滚动">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">议题</th>
+              <th scope="col">当前做法</th>
+              <th scope="col">建议方案与核心收益</th>
+              <th scope="col">成本与时机</th>
+              <th scope="col">不采纳的残余风险</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">示例议题</th>
+              <td>现有实现简述</td>
+              <td>更优简化做法与收益</td>
+              <td>低 · 合前修改</td>
+              <td>明确写出残余风险</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="section-panel" id="findings" aria-labelledby="findings-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">05</span>
+    <div>
+      <h2 id="findings-title">缺陷、规范与设计发现（按严重等级排序）</h2>
+      <p>严格按严重等级分色降序排列（P0/Blocker → P1/硬违背 → P2 → P3/Advisory），保留各来源轴标签与跨轴关联证据。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="sev-bar" aria-label="严重等级分布统计">
+      <span class="sev-chip sev-p0"><span class="sev-dot" aria-hidden="true"></span>P0 / Blocker · 1</span>
+      <span class="sev-chip sev-p1"><span class="sev-dot" aria-hidden="true"></span>P1 / 硬违背 · 1</span>
+      <span class="sev-chip sev-p2"><span class="sev-dot" aria-hidden="true"></span>P2 · 1</span>
+      <span class="sev-chip sev-p3"><span class="sev-dot" aria-hidden="true"></span>P3 / Advisory · 1</span>
+    </div>
+
+    <div class="finding-list">
+      <article class="finding sev-p0">
+        <div class="finding-head">
+          <span class="badge sev-p0">P0 / Blocker</span>
+          <span class="axis-tag">First-Principles</span>
+          <h4>最高严重度阻断问题标题</h4>
+          <code class="finding-loc">path/to/file:10-20</code>
+        </div>
+        <p><strong>触发场景与依据：</strong>具体调用路径、不可逆单向门风险或阻断性后果。</p>
+        <p><strong>最小修复方向：</strong>给出明确、可落地的最小修复或替代动作。</p>
+      </article>
+
+      <article class="finding sev-p1">
+        <div class="finding-head">
+          <span class="badge sev-p1">P1 / 硬违背</span>
+          <span class="axis-tag">Standards</span>
+          <h4>高优缺陷或明文规范违背标题</h4>
+          <code class="finding-loc">path/to/file:35</code>
+        </div>
+        <p><strong>依据与影响：</strong>引用仓内明文规范条款或高优故障场景。</p>
+        <p><strong>最小修复方向：</strong>给出具体调整方案。</p>
+      </article>
+
+      <article class="finding sev-p2">
+        <div class="finding-head">
+          <span class="badge sev-p2">P2</span>
+          <span class="axis-tag">Defect</span>
+          <h4>普通边界或逻辑缺陷标题</h4>
+          <code class="finding-loc">path/to/file:60-72</code>
+        </div>
+        <p><strong>触发场景与影响：</strong>说明可复现的边界错误或回退缺失。</p>
+        <p><strong>最小修复方向：</strong>给出精准修改建议。</p>
+      </article>
+
+      <article class="finding sev-p3">
+        <div class="finding-head">
+          <span class="badge sev-p3">P3 / Advisory</span>
+          <span class="axis-tag">First-Principles</span>
+          <h4>低影响缺陷或可延后优化建议标题</h4>
+          <code class="finding-loc">path/to/file:90</code>
+        </div>
+        <p><strong>设计依据：</strong>说明简化收益、改造成本与建议时机（合前顺手改 / 延后重构）。</p>
+        <p><strong>最小修复方向：</strong>给出轻量重构方向。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-panel" id="impact" aria-labelledby="impact-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">06</span>
+    <div>
+      <h2 id="impact-title">影响分析、验证缺口与后续收敛</h2>
+      <p>交代波及面、回滚成本、未验证边界，以及确认结论后的收敛方式。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="split">
+      <article class="inset">
+        <h3>影响面与回滚评估</h3>
+        <ul>
+          <li><strong>上下游与兼容：</strong>说明对既有接口、配置、跨端或存量数据的影响。</li>
+          <li><strong>回滚成本：</strong>说明单向门/双向门属性与回滚方式。</li>
+        </ul>
+      </article>
+      <aside class="inset">
+        <h3>验证状态与覆盖缺口</h3>
+        <ul>
+          <li><strong>已验证：</strong>列出已实际跑过的命令与结果。</li>
+          <li><strong>未验证：</strong>显式列出未跑测试、未覆盖宿主或缺失的规格对照。</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="callout info">
+      <strong>收敛与落库边界确认</strong>
+      <p>本次 Review 未修改业务代码、未自动 commit，也未向 lt-xxx 规格仓写入任何文件。确认结论后，可直接使用配套 Markdown 版提交 PR 评审，或按需移交对应工作流收敛。</p>
+    </div>
+  </div>
+</section>

@@ -79,6 +79,15 @@ class InstallTests(unittest.TestCase):
                 installer.install(self.name, self.destination, replace=True)
         self.assertEqual(modified.read_text(), 'local changes')
 
+    def test_install_review_first_principles(self):
+        skill_name = 'review-first-principles'
+        installer.install(skill_name, self.destination)
+        self.assertEqual(
+            installer.inventory(ROOT / 'skills' / skill_name),
+            installer.inventory(self.destination / skill_name),
+        )
+        self.assertTrue((self.destination / skill_name / 'agents' / 'openai.yaml').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()
