@@ -1,149 +1,150 @@
-<!-- 代码与交付 Review 报告标准正文模板：按真实审查结果替换全部内容，不保留占位符，不随意重造骨架。标题、分类与摘要由 hil.py 参数生成。 -->
+<!-- 代码与交付 Review 报告标准正文模板（固定 5 节极简工程标题，按从全局到细节组织）：按真实审查结果替换全部内容，不保留占位符，不自造修饰性章节名。 -->
 
-<section class="section-panel" id="verdict" aria-labelledby="verdict-title">
+<section class="section-panel tone-overview" id="overview" aria-labelledby="overview-title">
   <div class="section-head">
     <span class="section-index" aria-hidden="true">01</span>
     <div>
-      <h2 id="verdict-title">合并建议与跨轴总览</h2>
-      <p>先看能否合并、必改阻断项、各审查轴状态，以及规格来源警告。</p>
+      <h2 id="overview-title">评审总览</h2>
+      <p>合并结论、阻断风险、需求与模块完成度，以及高危问题直达入口。</p>
     </div>
   </div>
   <div class="section-body">
     <div class="callout warn">
-      <strong>规格来源与覆盖提示</strong>
+      <strong>规格来源提示</strong>
       <p>若未定位到规格文件或存在降级执行的审查维度，在此显式给出警告；无警告时删除本块。</p>
     </div>
 
-    <div class="decision-summary" data-hil-decision-summary aria-label="合并判断摘要">
-      <div class="decision-summary-item" data-decision-role="conclusion">
-        <strong>合并结论</strong>
-        <p><span class="badge sev-p2">修改后合并</span> 用一句话说明为什么得出该结论（建议合并 / 修改后合并 / 暂缓合并）。</p>
+    <div class="verdict-banner warn" role="region" aria-label="合并结论">
+      <div class="verdict-main">
+        <p class="verdict-title"><span class="verdict-dot" aria-hidden="true"></span>修改后合并 · 存在 1 项阻断级问题待合前处理</p>
+        <p class="verdict-desc">用一句话交代核心结论、总体完成度以及解决阻断项后的合入条件。</p>
       </div>
-      <div class="decision-summary-item" data-decision-role="evidence">
-        <strong>审查基准</strong>
-        <p>说明仓库、分支/基准 commit、变更规模与实际执行的审查轴。</p>
-      </div>
-      <div class="decision-summary-item" data-decision-role="boundary">
-        <strong>覆盖边界</strong>
-        <p>说明规格来源状态、未运行或受限的检查项，避免把未验证当成已通过。</p>
-      </div>
-      <div class="decision-summary-item" data-decision-role="next">
-        <strong>后续收敛</strong>
-        <p>说明合前先修哪些项；若项目使用 lt-xxx 体系，写明确认后移交对应 lt-writing-* 收敛落库。</p>
+      <div class="verdict-actions">
+        <span class="badge sev-p0">阻断 · 1</span>
+        <span class="badge sev-ok">需求完成 · 1/1</span>
       </div>
     </div>
 
-    <div class="split">
-      <article class="inset">
-        <h3>合前必改（P0 / Blocker / P1 / 硬违背）</h3>
-        <ul>
-          <li><span class="badge sev-p0">Blocker</span> <strong>问题标题</strong>：简述影响与修复动作（见第 05 节详情）。</li>
-        </ul>
-      </article>
-      <aside class="inset">
-        <h3>可延后跟踪（P2 / P3 / Advisory）</h3>
-        <ul>
-          <li><span class="badge sev-p3">Advisory</span> <strong>建议标题</strong>：说明为什么可留待后续处理。</li>
-        </ul>
-      </aside>
+    <div class="stat-grid" aria-label="关键指标总览">
+      <div class="stat-card danger">
+        <div class="stat-head"><span class="stat-name">阻断项</span><span class="badge sev-p0">待修复</span></div>
+        <div class="stat-num">1</div>
+        <p class="stat-sub">P0 / Blocker / P1 硬违背</p>
+      </div>
+      <div class="stat-card good">
+        <div class="stat-head"><span class="stat-name">需求完成度</span><span class="badge sev-ok">100%</span></div>
+        <div class="stat-num">1 / 1</div>
+        <p class="stat-sub">已覆盖 / 总验收条目</p>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-head"><span class="stat-name">模块完成度</span><span class="badge sev-ok">已完成</span></div>
+        <div class="stat-num">1 / 1</div>
+        <p class="stat-sub">核心变更模块达标数</p>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-head"><span class="stat-name">四轴审查</span><span class="badge sev-p2">4 轴已跑</span></div>
+        <div class="stat-num">4</div>
+        <p class="stat-sub">Defect · Standards · Spec · First-Principles</p>
+      </div>
     </div>
 
-    <div class="stat-grid" aria-label="各审查轴计数总览">
-      <div class="stat-card">
-        <div class="stat-head"><span class="stat-name">Defect</span><span class="badge sev-ok">无发现</span></div>
-        <div class="stat-num">0</div>
-        <p class="stat-sub">review-agent · 真实缺陷与回归</p>
+    <div class="sev-meter" aria-label="严重等级占比分布">
+      <div class="sev-track" role="img" aria-label="严重度分布条：P0 1 条，P1 1 条，P2 1 条，P3 1 条">
+        <span class="sev-seg sev-p0" style="flex-grow:1" title="P0 / Blocker: 1"></span>
+        <span class="sev-seg sev-p1" style="flex-grow:1" title="P1 / 硬违背: 1"></span>
+        <span class="sev-seg sev-p2" style="flex-grow:1" title="P2: 1"></span>
+        <span class="sev-seg sev-p3" style="flex-grow:1" title="P3 / Advisory: 1"></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-head"><span class="stat-name">Standards</span><span class="badge sev-ok">无发现</span></div>
-        <div class="stat-num">0</div>
-        <p class="stat-sub">code-review · 仓内规范与坏味道</p>
+      <div class="sev-bar">
+        <span class="sev-chip sev-p0"><span class="sev-dot" aria-hidden="true"></span>P0 / Blocker · 1</span>
+        <span class="sev-chip sev-p1"><span class="sev-dot" aria-hidden="true"></span>P1 / 硬违背 · 1</span>
+        <span class="sev-chip sev-p2"><span class="sev-dot" aria-hidden="true"></span>P2 · 1</span>
+        <span class="sev-chip sev-p3"><span class="sev-dot" aria-hidden="true"></span>P3 / Advisory · 1</span>
       </div>
-      <div class="stat-card">
-        <div class="stat-head"><span class="stat-name">Spec</span><span class="badge sev-ok">已对齐</span></div>
-        <div class="stat-num">0</div>
-        <p class="stat-sub">code-review · 需求覆盖与越界</p>
-      </div>
-      <div class="stat-card">
-        <div class="stat-head"><span class="stat-name">First-Principles</span><span class="badge sev-ok">无发现</span></div>
-        <div class="stat-num">0</div>
-        <p class="stat-sub">review-first-principles · 全局与反膨胀</p>
-      </div>
+    </div>
+
+    <div class="triage-links" aria-label="合前必改直达列表">
+      <a class="triage-link" href="#finding-1"><span class="badge sev-p0">Blocker</span><span>最高严重度阻断问题标题（点击直达详情）</span><code>path/to/file:10-20</code></a>
+      <a class="triage-link" href="#finding-2"><span class="badge sev-p1">硬违背</span><span>高优缺陷或明文规范违背标题</span><code>path/to/file:35</code></a>
     </div>
   </div>
 </section>
 
-<section class="section-panel" id="requirements" aria-labelledby="requirements-title">
+<section class="section-panel tone-arch" id="global-design" aria-labelledby="global-design-title">
   <div class="section-head">
     <span class="section-index" aria-hidden="true">02</span>
     <div>
-      <h2 id="requirements-title">总体需求与需求对齐分析</h2>
-      <p>所有审查维度共享同一份总体需求基线，并按条文逐项核对覆盖度与越界情况。</p>
+      <h2 id="global-design-title">整体方案与运行流程</h2>
+      <p>总体需求基线、改造前后的整体架构对比、方案设计评估与真实代码运行图示。</p>
     </div>
   </div>
   <div class="section-body">
     <dl class="rule-list">
-      <div class="rule-row"><dt>核心目标</dt><dd>说明本次改动要解决的真实问题。</dd></div>
+      <div class="rule-row"><dt>总体目标</dt><dd>说明本次改动要解决的本质问题（所有审查轴共享此基线）。</dd></div>
       <div class="rule-row"><dt>依据来源</dt><dd>标明来自显式路径、lt-xxx 规格仓、本仓 spec，还是基于变更反推（待确认）。</dd></div>
       <div class="rule-row"><dt>明确非目标</dt><dd>列出本次不做的内容与硬约束边界。</dd></div>
     </dl>
 
-    <div class="table-scroll" tabindex="0" role="region" aria-label="需求逐条对齐表，可横向滚动">
-      <table>
-        <caption>逐条对照实现覆盖状态、越界改动与偏差依据</caption>
-        <thead>
-          <tr>
-            <th scope="col">条目</th>
-            <th scope="col">需求摘要</th>
-            <th scope="col">状态</th>
-            <th scope="col">实现依据或偏离说明</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">R1</th>
-            <td>核心验收点描述</td>
-            <td><span class="badge sev-ok">已覆盖</span></td>
-            <td>对应模块/文件与核实结果</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section-panel" id="changes" aria-labelledby="changes-title">
-  <div class="section-head">
-    <span class="section-index" aria-hidden="true">03</span>
-    <div>
-      <h2 id="changes-title">变更分析：改前改后对比与运行链路</h2>
-      <p>逐模块说明改动初始目的、改前与改后差异、实际完成度，以及真实代码运行流程与交互时序。</p>
-    </div>
-  </div>
-  <div class="section-body">
     <div class="diff-list">
       <article class="diff-card">
         <div class="diff-head">
-          <h3>核心模块变更示例</h3>
-          <span class="badge sev-ok">完成度：已完成</span>
-          <code class="finding-loc">path/to/module</code>
+          <h3>全局架构与流程对比</h3>
+          <span class="badge sev-ok">整体完成度：已完成</span>
         </div>
-        <p class="diff-purpose"><strong>初始目的：</strong>说明为什么修改该模块，对应总体需求中的哪条痛点或约束。</p>
+        <p class="diff-purpose"><strong>改造初始目的：</strong>一句话概括本次改造要消除的核心系统性痛点。</p>
         <div class="diff-grid">
           <div class="diff-pane before">
-            <span class="diff-tag">改前 · Before</span>
-            <p>描述改动前的既有行为、局限或缺陷所在。</p>
+            <span class="diff-tag">改造前 · Before</span>
+            <p>概括改造前系统的整体运行方式、核心局限或风险点。</p>
           </div>
           <div class="diff-pane after">
-            <span class="diff-tag">改后 · After</span>
-            <p>描述改动后的新结构、行为变化以及对边界情况的处理。</p>
+            <span class="diff-tag">改造后 · After</span>
+            <p>概括改造后的整体结构、核心能力增量与边界收口方式。</p>
           </div>
         </div>
       </article>
     </div>
 
     <section class="subsection">
-      <h3>代码实际运行流程图（存在分支/状态流转时保留，简单改动可删除）</h3>
+      <h3>方案设计总评与边界纪律（First-Principles）</h3>
+      <p class="takeaway">2–4 句全局设计总评：改动是否在治根因、层次落点是否干净、是否存在不可逆单向门风险。</p>
+      <div class="split">
+        <article class="inset info">
+          <h3>反过度设计核查</h3>
+          <p>核查是否有假想抽象、多层纯转发、重复造轮子或顺手重构膨胀。</p>
+        </article>
+        <aside class="inset teal">
+          <h3>反过度防御核查</h3>
+          <p>核查是否有内部可信边界冗余判空、静默吞错或静默 fallback 掩盖故障。</p>
+        </aside>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="替代方案评估表，可横向滚动">
+        <table>
+          <caption>仅在存在显著更优解法时填写；无显著更优方案时直接说明不硬凑</caption>
+          <thead>
+            <tr>
+              <th scope="col">议题</th>
+              <th scope="col">当前做法</th>
+              <th scope="col">更优方案与收益</th>
+              <th scope="col">成本与时机</th>
+              <th scope="col">残余风险</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">示例议题</th>
+              <td>现有实现简述</td>
+              <td>更优简化做法与收益</td>
+              <td>低 · 合前修改</td>
+              <td>明确写出不采纳的残余风险</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="subsection">
+      <h3>代码实际运行流程图（存在分支/状态流转时保留）</h3>
       <figure class="diagram" aria-labelledby="runtime-flow-caption">
         <figcaption id="runtime-flow-caption">实际运行主链与关键分支条件（节点与条件必须对应真实代码）。</figcaption>
         <p class="diagram-status" role="status">图示尚未加载；可阅读上方说明或展开源码。</p>
@@ -161,7 +162,7 @@
     </section>
 
     <section class="subsection">
-      <h3>跨模块 / 端间交互时序图（涉及多方协作或异步回调时保留，否则删除）</h3>
+      <h3>跨模块 / 端间交互时序图（涉及多方协作或异步回调时保留）</h3>
       <figure class="diagram" aria-labelledby="runtime-seq-caption">
         <figcaption id="runtime-seq-caption">各参与方的触发顺序、等待条件与结果回传语义。</figcaption>
         <p class="diagram-status" role="status">图示尚未加载；可阅读上方说明或展开源码。</p>
@@ -182,138 +183,182 @@
   </div>
 </section>
 
-<section class="section-panel" id="design" aria-labelledby="design-title">
+<section class="section-panel tone-detail" id="module-breakdown" aria-labelledby="module-breakdown-title">
+  <div class="section-head">
+    <span class="section-index" aria-hidden="true">03</span>
+    <div>
+      <h2 id="module-breakdown-title">需求对齐与模块对比</h2>
+      <p>逐条核对需求完成度，并按模块查看初始目的与改前/改后差异（核心模块默认展开，辅助模块默认折叠）。</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="需求逐条对齐表，可横向滚动">
+      <table>
+        <caption>逐条核对实现完成度、越界改动与偏差依据</caption>
+        <thead>
+          <tr>
+            <th scope="col">条目</th>
+            <th scope="col">需求摘要</th>
+            <th scope="col">完成度</th>
+            <th scope="col">实现依据或偏离说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">R1</th>
+            <td>核心验收点描述</td>
+            <td><span class="badge sev-ok">已覆盖</span></td>
+            <td>对应模块/文件与核实结果</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="diff-list">
+      <details class="diff-card" open>
+        <summary>
+          <span>1. 核心模块变更</span>
+          <span class="badge sev-ok">完成度：已完成</span>
+          <code class="finding-loc">path/to/core-module</code>
+        </summary>
+        <p class="diff-purpose"><strong>初始目的：</strong>说明为什么修改该模块，对应哪条需求或痛点。</p>
+        <div class="diff-grid">
+          <div class="diff-pane before">
+            <span class="diff-tag">改前 · Before</span>
+            <p>描述改动前的既有行为、局限或缺陷所在。</p>
+          </div>
+          <div class="diff-pane after">
+            <span class="diff-tag">改后 · After</span>
+            <p>描述改动后的新结构、行为变化以及边界处理。</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="diff-card">
+        <summary>
+          <span>2. 辅助配置与测试模块（默认折叠）</span>
+          <span class="badge sev-ok">完成度：已完成</span>
+          <code class="finding-loc">tests/path/to/test</code>
+        </summary>
+        <p class="diff-purpose"><strong>初始目的：</strong>补齐配套文档与回归测试护栏。</p>
+        <div class="diff-grid">
+          <div class="diff-pane before">
+            <span class="diff-tag">改前 · Before</span>
+            <p>缺少对应自动化校验与边界覆盖。</p>
+          </div>
+          <div class="diff-pane after">
+            <span class="diff-tag">改后 · After</span>
+            <p>补齐核心边界单测并通过验证。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section-panel tone-risk" id="findings" aria-labelledby="findings-title">
   <div class="section-head">
     <span class="section-index" aria-hidden="true">04</span>
     <div>
-      <h2 id="design-title">方案设计分析</h2>
-      <p>整合第一性原理全局视角：审视根因落点、模块深度、过度设计/过度防御与更优替代方案。</p>
+      <h2 id="findings-title">问题清单</h2>
+      <p>按严重等级分色降序排列：P0/P1 默认展开，P2/P3/已闭环默认折叠，支持按严重度与审查轴筛选。</p>
     </div>
   </div>
   <div class="section-body">
-    <p class="takeaway">2–4 句全局设计总评：整体方案是否治根因、是否克制、是否存在不可逆单向门风险。</p>
-    <div class="split">
-      <article class="inset">
-        <h3>反过度设计核查</h3>
-        <p>记录是否有假想抽象、多层纯转发、重复造轮子或顺手重构膨胀。</p>
-      </article>
-      <aside class="inset">
-        <h3>反过度防御核查</h3>
-        <p>记录是否有内部可信边界冗余判空、静默吞错或静默 fallback 掩盖故障。</p>
-      </aside>
-    </div>
-
-    <section class="subsection">
-      <h3>替代方案与改造成本评估</h3>
-      <p class="prose">仅在存在显著更优解法时填写本表；无显著更优方案时直接说明不硬凑。</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="替代方案评估表，可横向滚动">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">议题</th>
-              <th scope="col">当前做法</th>
-              <th scope="col">建议方案与核心收益</th>
-              <th scope="col">成本与时机</th>
-              <th scope="col">不采纳的残余风险</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">示例议题</th>
-              <td>现有实现简述</td>
-              <td>更优简化做法与收益</td>
-              <td>低 · 合前修改</td>
-              <td>明确写出残余风险</td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="filter-bar" data-finding-filter hidden role="region" aria-label="筛选发现条目">
+      <div class="filter-group" role="group" aria-label="按严重度筛选">
+        <span class="filter-label">严重度</span>
+        <button type="button" class="filter-btn" data-filter-sev="all" aria-pressed="true">全部</button>
+        <button type="button" class="filter-btn" data-filter-sev="blocking" aria-pressed="false">阻断 P0-P1</button>
+        <button type="button" class="filter-btn" data-filter-sev="p2" aria-pressed="false">P2</button>
+        <button type="button" class="filter-btn" data-filter-sev="p3" aria-pressed="false">P3 / 建议</button>
       </div>
-    </section>
-  </div>
-</section>
-
-<section class="section-panel" id="findings" aria-labelledby="findings-title">
-  <div class="section-head">
-    <span class="section-index" aria-hidden="true">05</span>
-    <div>
-      <h2 id="findings-title">缺陷、规范与设计发现（按严重等级排序）</h2>
-      <p>严格按严重等级分色降序排列（P0/Blocker → P1/硬违背 → P2 → P3/Advisory），保留各来源轴标签与跨轴关联证据。</p>
-    </div>
-  </div>
-  <div class="section-body">
-    <div class="sev-bar" aria-label="严重等级分布统计">
-      <span class="sev-chip sev-p0"><span class="sev-dot" aria-hidden="true"></span>P0 / Blocker · 1</span>
-      <span class="sev-chip sev-p1"><span class="sev-dot" aria-hidden="true"></span>P1 / 硬违背 · 1</span>
-      <span class="sev-chip sev-p2"><span class="sev-dot" aria-hidden="true"></span>P2 · 1</span>
-      <span class="sev-chip sev-p3"><span class="sev-dot" aria-hidden="true"></span>P3 / Advisory · 1</span>
+      <div class="filter-group" role="group" aria-label="按来源轴筛选">
+        <span class="filter-label">维度</span>
+        <button type="button" class="filter-btn" data-filter-axis="all" aria-pressed="true">全轴</button>
+        <button type="button" class="filter-btn" data-filter-axis="defect" aria-pressed="false">Defect</button>
+        <button type="button" class="filter-btn" data-filter-axis="standards" aria-pressed="false">Standards</button>
+        <button type="button" class="filter-btn" data-filter-axis="spec" aria-pressed="false">Spec</button>
+        <button type="button" class="filter-btn" data-filter-axis="first-principles" aria-pressed="false">First-Principles</button>
+      </div>
+      <span class="filter-count" data-filter-count></span>
     </div>
 
     <div class="finding-list">
-      <article class="finding sev-p0">
-        <div class="finding-head">
+      <details class="finding sev-p0" id="finding-1" data-severity="p0" data-axes="first-principles defect" open>
+        <summary>
           <span class="badge sev-p0">P0 / Blocker</span>
           <span class="axis-tag">First-Principles</span>
-          <h4>最高严重度阻断问题标题</h4>
+          <span class="finding-title">最高严重度阻断问题标题</span>
           <code class="finding-loc">path/to/file:10-20</code>
+        </summary>
+        <div class="finding-body">
+          <p><strong>触发场景与依据：</strong>具体调用路径、不可逆单向门风险或阻断性后果。</p>
+          <p><strong>最小修复方向：</strong>给出明确、可落地的最小修复或替代动作。</p>
         </div>
-        <p><strong>触发场景与依据：</strong>具体调用路径、不可逆单向门风险或阻断性后果。</p>
-        <p><strong>最小修复方向：</strong>给出明确、可落地的最小修复或替代动作。</p>
-      </article>
+      </details>
 
-      <article class="finding sev-p1">
-        <div class="finding-head">
+      <details class="finding sev-p1" id="finding-2" data-severity="p1" data-axes="standards" open>
+        <summary>
           <span class="badge sev-p1">P1 / 硬违背</span>
           <span class="axis-tag">Standards</span>
-          <h4>高优缺陷或明文规范违背标题</h4>
+          <span class="finding-title">高优缺陷或明文规范违背标题</span>
           <code class="finding-loc">path/to/file:35</code>
+        </summary>
+        <div class="finding-body">
+          <p><strong>依据与影响：</strong>引用仓内明文规范条款或高优故障场景。</p>
+          <p><strong>最小修复方向：</strong>给出具体调整方案。</p>
         </div>
-        <p><strong>依据与影响：</strong>引用仓内明文规范条款或高优故障场景。</p>
-        <p><strong>最小修复方向：</strong>给出具体调整方案。</p>
-      </article>
+      </details>
 
-      <article class="finding sev-p2">
-        <div class="finding-head">
+      <details class="finding sev-p2" id="finding-3" data-severity="p2" data-axes="defect spec">
+        <summary>
           <span class="badge sev-p2">P2</span>
           <span class="axis-tag">Defect</span>
-          <h4>普通边界或逻辑缺陷标题</h4>
+          <span class="finding-title">普通边界或逻辑缺陷标题（默认折叠）</span>
           <code class="finding-loc">path/to/file:60-72</code>
+        </summary>
+        <div class="finding-body">
+          <p><strong>触发场景与影响：</strong>说明可复现的边界错误或回退缺失。</p>
+          <p><strong>最小修复方向：</strong>给出精准修改建议。</p>
         </div>
-        <p><strong>触发场景与影响：</strong>说明可复现的边界错误或回退缺失。</p>
-        <p><strong>最小修复方向：</strong>给出精准修改建议。</p>
-      </article>
+      </details>
 
-      <article class="finding sev-p3">
-        <div class="finding-head">
+      <details class="finding sev-p3" id="finding-4" data-severity="p3" data-axes="first-principles">
+        <summary>
           <span class="badge sev-p3">P3 / Advisory</span>
           <span class="axis-tag">First-Principles</span>
-          <h4>低影响缺陷或可延后优化建议标题</h4>
+          <span class="finding-title">低影响缺陷或可延后优化建议（默认折叠）</span>
           <code class="finding-loc">path/to/file:90</code>
+        </summary>
+        <div class="finding-body">
+          <p><strong>设计依据：</strong>说明简化收益、改造成本与建议时机（合前顺手改 / 延后重构）。</p>
+          <p><strong>最小修复方向：</strong>给出轻量重构方向。</p>
         </div>
-        <p><strong>设计依据：</strong>说明简化收益、改造成本与建议时机（合前顺手改 / 延后重构）。</p>
-        <p><strong>最小修复方向：</strong>给出轻量重构方向。</p>
-      </article>
+      </details>
     </div>
+    <p class="filter-empty" data-filter-empty hidden>当前筛选条件下无匹配发现。</p>
   </div>
 </section>
 
-<section class="section-panel" id="impact" aria-labelledby="impact-title">
+<section class="section-panel tone-action" id="impact" aria-labelledby="impact-title">
   <div class="section-head">
-    <span class="section-index" aria-hidden="true">06</span>
+    <span class="section-index" aria-hidden="true">05</span>
     <div>
-      <h2 id="impact-title">影响分析、验证缺口与后续收敛</h2>
-      <p>交代波及面、回滚成本、未验证边界，以及确认结论后的收敛方式。</p>
+      <h2 id="impact-title">影响与验证</h2>
+      <p>上下游影响面、回滚成本、已验证与未验证项，以及后续收尾边界。</p>
     </div>
   </div>
   <div class="section-body">
     <div class="split">
-      <article class="inset">
+      <article class="inset warn">
         <h3>影响面与回滚评估</h3>
         <ul>
           <li><strong>上下游与兼容：</strong>说明对既有接口、配置、跨端或存量数据的影响。</li>
           <li><strong>回滚成本：</strong>说明单向门/双向门属性与回滚方式。</li>
         </ul>
       </article>
-      <aside class="inset">
+      <aside class="inset good">
         <h3>验证状态与覆盖缺口</h3>
         <ul>
           <li><strong>已验证：</strong>列出已实际跑过的命令与结果。</li>
@@ -324,7 +369,7 @@
 
     <div class="callout info">
       <strong>收敛与落库边界确认</strong>
-      <p>本次 Review 未修改业务代码、未自动 commit，也未向 lt-xxx 规格仓写入任何文件。确认结论后，可直接使用配套 Markdown 版提交 PR 评审，或按需移交对应工作流收敛。</p>
+      <p>本次 Review 输出至本地未纳入版本管理的 <code>.hil/code-review/</code> 目录，未修改业务代码、未自动 commit，也未向 lt-xxx 规格仓写入任何文件。</p>
     </div>
   </div>
 </section>

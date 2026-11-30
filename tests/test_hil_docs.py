@@ -98,7 +98,8 @@ class ProtocolDocTests(unittest.TestCase):
         text = (HIL / 'references' / 'code-review-entry.md').read_text(encoding='utf-8')
         for marker in (
             '用户显式传入路径', 'lt-xxx', '只报警告，不阻断', '总体需求基线',
-            '四维变更对比清单', '实际运行流程图', '交互时序图', '按严重等级分色降序排列',
+            '四维变更对比清单', '实际运行流程图', '交互时序图', '从全局到细节', '按严重等级分色降序排列', '轻筛选',
+            '评审总览', '整体方案与运行流程', '需求对齐与模块对比', '问题清单', '影响与验证',
             '../code-review/SKILL.md', '../review-first-principles/SKILL.md', '内联最小降级标准',
             'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
         ):
