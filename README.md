@@ -2,7 +2,7 @@
 
 可安装、可复用、由 Git 管理的个人 AI 工作流技能。每个技能独立放在 `skills/<name>/` 下，包含 `SKILL.md`、必要资源和工具脚本。
 
-四个技能按「判断 → 表达 → 入库」分工，但不会在运行时自动互相调用。一次请求通常只需要其中一个；只有明确要保存到 knowledge 时才进入 HAIKL。
+三个技能按「判断 → 表达」分工，但不会在运行时自动互相调用。一次请求通常只需要其中一个。
 
 更完整的阅读版见生成产物 `outputs/ai-workflow-skills-usage.html`（不纳入版本管理；用仓库内正文 `work/skills-usage-body.html` 重新生成）。
 
@@ -10,10 +10,9 @@
 
 | 技能 | 用途 | 显式调用 |
 | --- | --- | --- |
-| Cognitive Settlement | 把学习、工具、产品或现实取舍整理成可确认的判断：真正问题、依据缺口、暂时判断、边界与回看条件 | Codex：`$cognitive-settlement` |
+| Cognitive Settlement | 把学习、工具、产品或现实取舍整理成可确认的判断：真正问题、依据缺口、暂时判断、边界与回看条件（默认手动触发） | Codex：`$cognitive-settlement` |
 | Coding Decision Capture | 从编码、调试、评审或接口契约中提取可复用的技术决策，而不是全部实现细节 | Codex：`$coding-decision-capture` |
-| HIL · Human Interface Language | 在给出最终回答时组织交付内容：先判断读者要形成什么理解，需要富阅读时再生成有分层、折叠、图表与悬浮目录的 HTML 文档 | Codex：`$human-interface-language` |
-| HAIKL Knowledge Capture | 用 HIL 整理已有判断后，在明确保存意图下搜索、去重并写入 human ai knowledge | Codex：`$haikl-knowledge-capture` |
+| HIL · Human Interface Language | 围绕读者任务组织结论、机制与边界并核对改写保真，需要富阅读时生成支持亮暗主题的 HTML 文档 | Codex：`$human-interface-language` |
 
 ### 如何选择
 
@@ -22,11 +21,10 @@
 | 这件事值不值得继续、该学什么、要不要做成工具 | `cognitive-settlement` |
 | 为什么这样实现、这次 PR / 排查里哪些判断以后还能用 | `coding-decision-capture` |
 | 需要同时看到结论、依据、边界或比较 | `human-interface-language` |
-| 「沉淀到 haikl / 写入知识库 / 已有则更新」 | `haikl-knowledge-capture` |
 
-短答留在对话里。HIL 是回答组织协议：AI 完成推理、准备给出最终回答时先判断读者要形成什么理解，再决定是整理后直接回答，还是生成 HTML。手动点名 HIL 或要求 HTML、报告、长文档时强制走 HTML 分支。HTML 分支固定阅读控件，校验结构完整性，保留内容与布局的选择空间；目录默认在右下角展开，悬浮球始终可见，点击同一个球切换展开与收起。结构错误阻止生成；长段落或自定义版式只给提示。
+短答留在对话里。HIL 的内容协议可独立使用：复杂分析先明确读者任务，最终回答前核对结论、依据、条件和信息保真；点名 HIL 不强制生成 HTML，指定格式优先。HTML 分支统一为连续长文，左下角用图标切换 8 套主题色（默认蓝色）与深浅模式，并分别记住选择；桌面章节导航固定在左侧、文字右对齐，窄屏目录图标与外观图标并排。模板采用暖灰底色、克制的深色渐变、小圆角与语义配色，主题切换不改变折叠状态。结构错误阻止生成，内容或布局提示不阻止；发现问题修复后复查。
 
-HAIKL 是持久化适配层，不替代 CS / CDC 做原始判断。没有明确保存意图时可以给待入库草稿，但不调用写入工具。短记录优先结构清楚的 Markdown；长文或分享才使用 HIL HTML。
+要求“一份 Review 文档”时，HIL 默认按[方案沟通的阅读任务](skills/human-interface-language/references/review-document.md)组织：打算做什么、为什么这样做、哪些已实现可复用、哪些需要新增或调整，以及各端如何按协议协作。编码步骤与内部实现不作为主线，关键协议与边界仍直接可见。明确要求审查已有成果和其他文档类型沿用原有方式。
 
 ## 安装
 
@@ -39,7 +37,6 @@ HAIKL 是持久化适配层，不替代 CS / CDC 做原始判断。没有明确�
 python3 scripts/install.py --agent codex
 python3 scripts/install.py --agent codex cognitive-settlement
 python3 scripts/install.py --agent codex coding-decision-capture
-python3 scripts/install.py --agent codex haikl-knowledge-capture
 
 # Claude Code：~/.claude/skills
 python3 scripts/install.py --agent claude coding-decision-capture
@@ -70,7 +67,7 @@ python3 scripts/install.py --agent codex --replace human-interface-language
 
 ### 兼容范围
 
-`SKILL.md` 和相对资源路径是技能主体，`agents/openai.yaml` 是 Codex 元数据。HIL、CDC、HAIKL 目前带有该元数据并允许隐式调用；Cognitive Settlement 目前只有 `SKILL.md`。Claude Code、Cursor 及其他工具是否支持自动发现、调用语法、预览和 Python 执行，以各自宿主为准；本项目提供目录安装能力，不承诺所有工具体验相同。未配置专属插件 manifest、MCP 或市场注册；使用标准技能目录安装。HAIKL 依赖外部 haikl MCP，本仓库不提供该服务。
+`SKILL.md` 和相对资源路径是技能主体，`agents/openai.yaml` 是 Codex 元数据。HIL 和 CDC 允许隐式调用；Cognitive Settlement 设为手动调用（`disable-model-invocation: true` 与 `allow_implicit_invocation: false`）。Claude Code、Cursor 及其他工具是否支持自动发现、调用语法、预览和 Python 执行，以各自宿主为准；本项目提供目录安装能力，不承诺所有工具体验相同。未配置专属插件 manifest、MCP 或市场注册；使用标准技能目录安装。
 
 ## 使用
 
@@ -82,11 +79,9 @@ Codex 中可以直接说：
 
 > 请使用 $human-interface-language 比较这些方案，保留关键依据、适用条件和不确定性，并在有助于阅读时生成 HTML。
 
-> 请使用 $haikl-knowledge-capture 整理本次内容，并在我明确要求时搜索、更新或写入 haikl。
-
 Cursor / Claude 把 `$技能名` 换成技能名即可。材料不足时允许「尚不能判断」或沉底，不要为填模板编造依据、风险或行动。
 
-已有 HIL 文档后的简单追问直接回答；新事实或方案调整更新原文档，不为每次追问制造新版本。HAIKL 对同一判断的补充证据更新原文档，对同一主题但独立的判断新建。
+已有 HIL 文档后的简单追问直接回答；新事实或方案调整更新原文档，不为每次追问制造新版本。
 
 HIL 生成器也可以独立使用：
 

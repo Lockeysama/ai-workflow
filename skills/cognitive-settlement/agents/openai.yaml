@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cognitive Settlement"
+  short_description: "将困惑、取舍与复盘整理为可验证的判断链"
+  default_prompt: "请使用 $cognitive-settlement 判断这件事值不值得继续，保留真正的问题、依据缺口和回看条件。"
+policy:
+  allow_implicit_invocation: false
