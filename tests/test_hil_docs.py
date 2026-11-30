@@ -1,6 +1,7 @@
 """HIL 协议文档的契约测试。
 
-这些测试守住协议结构，不锁死具体措辞：触发时机、协议层规则、章节主线表和分层说明必须存在。
+这些测试守住协议结构与文档分支：触发与载体分支、协议层规则、可裁剪主线和分层说明必须存在。
+非 Review 主线维持原契约；内容语义与真实请求的路由仍需走读检查。
 """
 from pathlib import Path
 import re
@@ -9,9 +10,17 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 HIL = ROOT / 'skills' / 'human-interface-language'
 
-RULE_KEYS = ['每章一个问题', '顺序服从理解', '依据贴紧结论', '主张只讲一次', '横向内容归位', '命名保持同形', '首尾固定']
-DOC_TYPES = ['审核或评审', '技术方案', '机制解释', '方案比较', '执行方案', '复盘']
-SECTIONS = ['## 触发与分支', '## 协议层', '## 章节主线', '## 载体层', '## 验收层', '## 边界']
+RULE_KEYS = ['每章一个问题', '顺序服从理解', '依据贴紧结论', '主张只讲一次', '横向内容归位', '命名保持同形', '首尾服务任务']
+DEFAULT_MAINLINES = {
+    '审核或评审': '判断与范围 → 现状与证据 → 关键机制与问题 → 取舍与边界 → 验证与待决事项',
+    '技术方案': '目标与判断 → 整体架构 → 正常与异常流程 → 接口及关键取舍 → 实施与验证',
+    '机制解释': '核心直觉 → 机制 → 例子 → 失效边界 → 易混淆点',
+    '方案比较': '判断与条件 → 比较维度与差异 → 适用边界 → 未决选择',
+    '执行方案': '目标与前置条件 → 步骤 → 分支与失败处理 → 完成判断',
+    '复盘': '结果差异 → 事实证据 → 原因假设 → 可迁移判断 → 重开条件',
+}
+DOC_TYPES = ['方案 Review', *DEFAULT_MAINLINES]
+SECTIONS = ['## 触发与分支', '## 协议层', '## Review 文档', '## 章节主线', '## 载体层', '## 验收层', '## 边界']
 
 
 class ProtocolDocTests(unittest.TestCase):
@@ -34,6 +43,24 @@ class ProtocolDocTests(unittest.TestCase):
     def test_document_types_present(self):
         for doc_type in DOC_TYPES:
             self.assertIn(doc_type, self.skill, doc_type)
+
+    def test_non_review_mainlines_remain_unchanged(self):
+        section = self.skill.split('## 章节主线\n', 1)[1].split('\n## ', 1)[0]
+        rows = dict(re.findall(r'^\| ([^|]+?) \| ([^|]+?) \|$', section, re.M))
+        for doc_type, mainline in DEFAULT_MAINLINES.items():
+            with self.subTest(doc_type=doc_type):
+                self.assertEqual(rows[doc_type], mainline)
+
+    def test_review_guidance_is_reachable_from_each_content_entry(self):
+        review = HIL / 'references' / 'review-document.md'
+        self.assertTrue(review.is_file())
+        for path in (HIL / 'SKILL.md', HIL / 'references' / 'generation.md',
+                     HIL / 'references' / 'design-guide.md',
+                     HIL / 'references' / 'review-fidelity.md'):
+            with self.subTest(entry=path.name):
+                links = re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8'))
+                self.assertTrue(any((path.parent / link.split('#')[0]).resolve() == review.resolve()
+                                    for link in links if '://' not in link and not link.startswith('#')))
 
     def test_branches_present(self):
         for branch in ['HTML 分支', '对话分支', '手动触发']:

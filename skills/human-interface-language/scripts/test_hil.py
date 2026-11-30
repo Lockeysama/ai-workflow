@@ -17,8 +17,11 @@ class HilTests(unittest.TestCase):
         for fragment in examples:
             output = hil.build(fragment, '标题')
             self.assertTrue(hil.inspect(output)[1]['ok'])
-            self.assertEqual(hil.Parser(fragment).root.text().strip(),
-                             hil.Parser(hil.build(fragment, '', toc='none')).root.text().replace('长文模式','').replace('Tab 模式','').replace('源码模式','').replace('复制当前内容','').replace('复制源码','').replace('用于检查当前 HIL 产物的 HTML、样式和交互结构。','').replace('展开全部细节','').replace('收起全部细节','').strip())
+            parsed = hil.Parser(output)
+            body = next(n for n in parsed.root.walk() if n.has('document-body'))
+            authored = ''.join(n.text() if isinstance(n, hil.Node) else n for n in body.children
+                               if not isinstance(n, hil.Node) or not n.has('toolbar'))
+            self.assertEqual(hil.Parser(fragment).root.text().strip(), authored.strip())
 
     def test_warnings_do_not_rewrite_or_fail(self):
         prose = '有必要保留的完整论证。' * 100
@@ -31,7 +34,7 @@ class HilTests(unittest.TestCase):
     def test_nav_and_existing_ids(self):
         output = hil.build('<section id="existing" data-toc-label="短名"><h2>一</h2></section><h2>二</h2><p id="hil-section-2">已有 ID</p>', '标题')
         self.assertIn('href="#existing"', output)
-        self.assertIn('</span>短名</a>', output)
+        self.assertIn('class="toc-label">短名</span>', output)
         self.assertIn('id="hil-section-2-2"', output)
         self.assertTrue(hil.inspect(output)[1]['ok'])
         self.assertNotIn('<nav ', hil.build('<h2>一</h2><h2>二</h2>', '标题', toc='none'))
@@ -85,7 +88,7 @@ class HilTests(unittest.TestCase):
                 chapters = [n for n in nodes if n.has('section-panel')]
                 self.assertEqual(len(chapters), count)
                 self.assertEqual(sum(n.attrs.get('role') == 'tabpanel' for n in chapters),
-                                 count if count >= 3 else 0)
+                                 0)
                 for node in [toc, *chapters]:
                     for ancestor in [node, *hil.ancestors(node)]:
                         self.assertNotIn('hidden', ancestor.attrs)
@@ -94,7 +97,7 @@ class HilTests(unittest.TestCase):
                     self.assertIn(f'必要条件 {i}', chapter.text())
                     self.assertIn(f'完整证据 {i}', chapter.text())
 
-    def test_technical_example_preserves_semantics_in_tabs(self):
+    def test_technical_example_preserves_semantics_in_long_form(self):
         fragment = (Path(hil.__file__).resolve().parent.parent / 'assets/technical-body.html').read_text(encoding='utf-8')
         source, source_report = hil.inspect(fragment, document=False)
         rendered, report = hil.inspect(hil.build(fragment, '技术说明示例'))
@@ -102,7 +105,7 @@ class HilTests(unittest.TestCase):
         self.assertTrue(report['ok'], report['errors'])
         source_nodes, output_nodes = list(source.root.walk()), list(rendered.root.walk())
         chapters = [n for n in source_nodes if n.has('section-panel')]
-        panels = [n for n in output_nodes if n.attrs.get('role') == 'tabpanel']
+        panels = [n for n in output_nodes if n.has('section-panel')]
         self.assertTrue(chapters)
         self.assertEqual([n.attrs['id'] for n in panels], [n.attrs['id'] for n in chapters])
 
@@ -187,37 +190,86 @@ class HilTests(unittest.TestCase):
         diagram = '<figure class="diagram"><figcaption>核对后交付。</figcaption><p class="diagram-status">待加载</p><div class="diagram-canvas" hidden></div><details class="diagram-source"><summary>源码</summary><pre><code>flowchart LR\nA --> B</code></pre></details></figure>'
         self.assertTrue(hil.inspect(hil.build(diagram, '图示'))[1]['ok'])
 
-    def test_valid_tabs_scaffold(self):
-        tabs = '''<section class="hil-tabs" data-hil-tabs aria-label="章节阅读">
-          <div role="tablist"><button role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">A</button><button role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">B</button></div>
-          <section id="panel-a" role="tabpanel" aria-labelledby="tab-a"><h2>第一章</h2>A 内容</section>
-          <section id="panel-b" role="tabpanel" aria-labelledby="tab-b"><h2>第二章</h2>B 内容</section>
-        </section>'''
-        output = hil.build(tabs, '标题')
-        self.assertIn('class="toc" data-hil-tab-toc', output)
-        self.assertNotIn('data-hil-tab-toc hidden', output)
-        self.assertIn('data-action="long-mode"', output)
-        self.assertIn('data-action="tab-mode"', output)
-        self.assertNotIn('data-action="source-mode"', output)
-        self.assertIn('data-action="copy"', output)
-        self.assertNotIn('data-action="copy-source"', output)
-        self.assertIn('data-hil-tab-prev', output)
-        self.assertIn('data-hil-tab-next', output)
-        self.assertNotIn('data-hil-source-panel', output)
-        self.assertTrue(hil.inspect(output)[1]['ok'])
+    def test_legacy_tabs_become_continuous_chapters(self):
+        content = '''<section class="hil-tabs" data-hil-tabs data-recommended-mode="tab">
+        <p>适用边界需要保留。</p>
+        <div role="tablist"><button role="tab" id="tab-a" aria-controls="panel-a">A</button><button role="tab" id="tab-b" aria-controls="panel-b">B</button></div>
+        <div class="hil-tabpanels"><section id="panel-a" role="tabpanel" aria-labelledby="tab-a"><h2>第一章</h2><p>已确认条件。</p></section>
+        <section id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden><h2>第二章</h2><p>待验证的恢复行为。</p><details open><summary>证据</summary><p>完整来源。</p></details><a href="#panel-a">前章</a></section></div></section>'''
+        output = hil.build(content, '旧稿迁移')
+        parsed, report = hil.inspect(output)
+        self.assertTrue(report['ok'], report['errors'])
+        self.assertNotIn('role="tab', output)
+        self.assertNotIn('data-hil-tabs', output)
+        chapters = [n for n in parsed.root.walk() if n.attrs.get('id') in ('panel-a', 'panel-b')]
+        self.assertEqual([n.attrs['id'] for n in chapters], ['panel-a', 'panel-b'])
+        for chapter in chapters:
+            self.assertNotIn('hidden', chapter.attrs)
+            self.assertNotIn('aria-labelledby', chapter.attrs)
+        for text in ('适用边界需要保留。', '已确认条件。', '待验证的恢复行为。', '完整来源。'):
+            self.assertIn(text, output)
+        self.assertIn('href="#panel-a"', output)
+        self.assertIn('open', next(n for n in parsed.root.walk() if n.tag == 'details').attrs)
 
-    def test_auto_tabs_and_panel_normalization(self):
-        content = ''.join(f'<section id="s{i}"><div class="section-head"><h2>章节 {i}</h2></div><div class="section-body"><p>内容</p></div></section>' for i in range(1, 4))
-        output = hil.build(content, '标题')
-        self.assertIn('data-hil-tabs', output)
-        self.assertEqual(output.count('class="section-panel"'), 3)
-        self.assertIn('role="tabpanel"', output)
+    def test_all_chapters_have_navigation_without_tabs(self):
+        content = ''.join(f'<section id="s{i}"><div class="section-head"><h2>章节 {i}</h2></div><div class="section-body"><p>内容 {i}</p></div></section>' for i in range(1, 4))
+        output = hil.build(content, '连续阅读')
+        parsed, report = hil.inspect(output)
+        self.assertTrue(report['ok'], report['errors'])
+        self.assertEqual(len([n for n in parsed.root.walk() if n.has('section-panel')]), 3)
+        self.assertFalse(any(n.attrs.get('role') in ('tab', 'tablist', 'tabpanel') for n in parsed.root.walk()))
+        toc = next(n for n in parsed.root.walk() if n.has('toc'))
+        self.assertEqual([n.attrs['href'] for n in toc.walk() if n.tag == 'a'], ['#s1', '#s2', '#s3'])
 
-    def test_invalid_tabs_scaffold(self):
-        tabs = '<section class="hil-tabs" data-hil-tabs><div role="tablist"><button role="tab" id="tab-a" aria-controls="missing">A</button></div></section>'
-        report = hil.inspect(hil.build(tabs, '标题'))[1]
-        self.assertFalse(report['ok'])
-        self.assertIn('tabs-structure', [x['code'] for x in report['errors']])
+    def test_appearance_controls_are_separate_and_accessible(self):
+        parsed, report = hil.inspect(hil.build('<h2>判断</h2><p>关键条件。</p>', '外观'))
+        self.assertTrue(report['ok'], report['errors'])
+        appearance = next(n for n in parsed.root.walk() if n.has('appearance-controls'))
+        self.assertFalse(any(n.has('document-body') for n in hil.ancestors(appearance)))
+        choices = [n for n in appearance.walk() if 'data-palette-choice' in n.attrs]
+        self.assertEqual(len(choices), 8)
+        self.assertEqual([n.attrs['data-palette-choice'] for n in choices if n.attrs.get('aria-pressed') == 'true'], ['blue'])
+        self.assertTrue(all(n.tag == 'button' and n.text().strip() for n in choices))
+        for attribute in ('data-theme-toggle', 'data-palette-toggle'):
+            button = next(n for n in appearance.walk() if attribute in n.attrs)
+            self.assertEqual(button.tag, 'button')
+            self.assertTrue(button.attrs.get('aria-label'))
+            self.assertTrue(button.attrs.get('title'))
+            self.assertTrue(any(n.tag == 'svg' and n.attrs.get('aria-hidden') == 'true' for n in button.walk()))
+        self.assertFalse(any('data-theme-choice' in n.attrs for n in parsed.root.walk()))
+
+    def test_long_form_preserves_facts_and_detail_defaults(self):
+        facts = ['用户确认：仅导出 CSV。', '当前实现：完成后才可下载。', '方案建议：新增恢复接口；尚未实现。']
+        content = ''.join(
+            f'<section id="c-{i}"><div class="section-head"><h2>章节 {i}</h2></div><div class="section-body"><p>{fact}</p>'
+            f'<details id="e-{i}"' + (' open' if i == 0 else '') + '><summary>证据</summary>'
+            f'<p>仅适用于一年合同，估算 20 万元。<a href="https://example.com/evidence/{i}">来源</a></p></details></div></section>'
+            for i, fact in enumerate(facts))
+        def evidence(parsed):
+            return [(n.attrs.get('id'), 'open' in n.attrs, n.text().strip(),
+                     [c.attrs.get('href') for c in n.walk() if c.tag == 'a'])
+                    for n in parsed.root.walk() if n.tag == 'details']
+        parsed, report = hil.inspect(hil.build(content, '主张状态'))
+        self.assertTrue(report['ok'], report['errors'])
+        self.assertEqual(evidence(parsed), evidence(hil.Parser(content)))
+        self.assertEqual([n.text() for n in parsed.root.walk() if n.tag == 'p' and n.text() in facts], facts)
+
+    def test_existing_ids_and_freestanding_introduction_survive(self):
+        intro = '适用边界需要完整保留。'
+        content = intro + ''.join(f'<section id="chapter-{i}"><div class="section-head"><h2>章节 {i}</h2></div><div class="section-body"><p>必要条件。</p></div></section>' for i in range(3))
+        parsed, report = hil.inspect(hil.build(content, '已有标识'))
+        self.assertTrue(report['ok'], report['errors'])
+        self.assertIn(intro, parsed.root.text())
+        self.assertTrue({f'chapter-{i}' for i in range(3)} <= {n.attrs.get('id') for n in parsed.root.walk()})
+
+    def test_long_form_cli_matches_library(self):
+        content = ''.join('<section><div class="section-head"><h2>章节</h2></div><div class="section-body">正文</div></section>' for _ in range(3))
+        with tempfile.TemporaryDirectory() as directory:
+            source, dest = Path(directory) / 'body.html', Path(directory) / 'report.html'
+            source.write_text(content, encoding='utf-8')
+            result = subprocess.run([sys.executable, str(Path(hil.__file__)), 'render', '--content', str(source), '--output', str(dest), '--title', '连续阅读'], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(dest.read_text(encoding='utf-8'), hil.build(content, '连续阅读'))
 
     def test_decision_summary_contract(self):
         summary = '''<section data-hil-decision>
@@ -245,6 +297,9 @@ class HilTests(unittest.TestCase):
         self.assertIn('lang="en"', output)
         self.assertIn('Hide contents', output)
         self.assertIn('Document contents', output)
+        self.assertIn('Copy current content', output)
+        self.assertIn('Current content copied', output)
+        self.assertNotIn('已Copy current content', output)
 
     def test_explicit_closing_required(self):
         with self.assertRaises(ValueError):

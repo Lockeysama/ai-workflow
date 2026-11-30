@@ -1,6 +1,6 @@
 interface:
   display_name: "HIL · Human Interface Language"
-  short_description: "在给出最终回答时组织交付内容：先判断读者要形成什么理解，需要富阅读时再生成 HTML"
-  default_prompt: "在准备给出最终回答时使用 $human-interface-language：判断我此刻要形成什么理解，按章节主线整理结论、依据和边界；需要反复回看或横向比较时再生成 HTML。"
+  short_description: "围绕读者任务组织结论、依据与边界，核对改写保真，需要富阅读时再生成 HTML"
+  default_prompt: "使用 $human-interface-language：先明确读者要完成的判断，再组织内容并核对改写保真。方案 Review 侧重拟议方案与理由、现状复用、能力增量、端间交互和协议；其他文档沿用各自主线。需要富阅读时生成 HTML。"
 policy:
   allow_implicit_invocation: true

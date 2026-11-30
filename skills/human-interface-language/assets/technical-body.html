@@ -56,6 +56,11 @@
       <div class="rule-row"><dt>取消并发</dt><dd>每次写入与最终提交前检查取消状态。若任务已取消，清理临时对象；不能把迟到的成功结果重新提交为完成。</dd></div>
       <div class="rule-row"><dt>恢复边界</dt><dd>示例允许一次人工触发的恢复。恢复使用新执行编号，旧租约不能更新状态；自动重试次数与超时参数尚未设定。</dd></div>
     </dl>
+    <section class="subsection" id="export-scenarios" aria-labelledby="export-scenarios-title">
+      <h3 id="export-scenarios-title">用正常与中断场景核对规则</h3>
+      <p>正常场景中，调用方先收到排队状态；Worker 完成文件校验和状态提交后，查询才返回可用结果，再申请下载授权。“请求受理”不会提前满足下载条件。</p>
+      <p>若文件已写入、任务提交前 Worker 中断，任务仍未完成，不能返回下载授权。人工恢复取得新执行编号后，旧租约不能提交迟到结果；尚未约定的临时文件清理时机与恢复等待上限仍需验证，不能从“可恢复”推断它们已经确定。</p>
+    </section>
   </div>
 </section>
 <section class="section-panel" id="export-contract" aria-labelledby="export-contract-title">

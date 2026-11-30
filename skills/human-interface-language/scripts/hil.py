@@ -118,21 +118,6 @@ def inspect(source, document=True):
         if n.has('section-panel'):
             if not any(c.has('section-head') for c in children) or not any(c.has('section-body') for c in children):
                 issue(errors, 'panel-parts', '已使用 section-panel，但缺少直接子元素 section-head / section-body。')
-        if n.has('hil-tabs'):
-            descendants = list(n.walk())
-            tablist = next((c for c in descendants if c.attrs.get('role') == 'tablist'), None)
-            tabs = [c for c in descendants if c.attrs.get('role') == 'tab']
-            panels = [c for c in descendants if c.attrs.get('role') == 'tabpanel']
-            if tablist is None or len(tabs) < 2 or len(tabs) != len(panels):
-                issue(errors, 'tabs-structure', '章节 tab 需要 tablist、至少两个 tab，并为每个 tab 提供对应 tabpanel。')
-            for tab in tabs:
-                target = tab.attrs.get('aria-controls') or ''
-                if target not in ids:
-                    issue(errors, 'tabs-control-target', 'tab 的 aria-controls 不存在：' + target)
-            for panel in panels:
-                target = panel.attrs.get('aria-labelledby') or ''
-                if target not in ids:
-                    issue(errors, 'tabs-label-target', 'tabpanel 的 aria-labelledby 不存在：' + target)
         if 'data-hil-decision' in n.attrs:
             if not any(c.has('decision-summary') or 'data-hil-decision-summary' in c.attrs for c in n.walk()):
                 issue(errors, 'decision-summary-missing', '标记为判断型章节的内容缺少 decision-summary。')
@@ -179,10 +164,9 @@ def inspect(source, document=True):
         if len(titles) > 1:
             issue(warnings, 'multiple-h1', '文档出现多个 h1：' + ' / '.join(titles) + '。--title 已生成文档标题，请检查正文是否重复。')
         headings = [n for n in nodes if n.tag == 'h2']
-        has_tabs = any(n.has('hil-tabs') for n in nodes)
         if headings and not any(n.has('section-panel') for n in nodes):
             issue(warnings, 'plain-sections', '未使用默认章节面板；自定义或论文式排版可以保留。')
-        if len(headings) >= 3 and not any(n.has('toc') for n in nodes) and not has_tabs:
+        if len(headings) >= 3 and not any(n.has('toc') for n in nodes):
             issue(warnings, 'navigation', '多个主要章节没有目录，请判断导航价值。')
     return parsed, {'ok': not errors, 'errors': errors, 'warnings': warnings,
                     'scope': '仅检查结构与阅读提示，不证明事实、渲染、链接联网可达性或自动触发质量。'}
@@ -203,32 +187,32 @@ def unique_id(used, stem):
 
 
 def apply_reading_structure(parsed):
-    """Normalize chapter panels and auto-enable tabs for independent flat chapters."""
-    nodes = [n for n in parsed.root.children if isinstance(n, Node)]
-    chapters = [n for n in nodes if n.tag == 'section' and any(c.has('section-head') for c in n.children if isinstance(c, Node))]
-    for chapter in chapters:
-        chapter.attrs['class'] = ' '.join(dict.fromkeys((chapter.attrs.get('class') or '').split() + ['section-panel']))
-    explicit_tabs = any(n.has('hil-tabs') for n in parsed.root.walk())
-    no_tabs = any('data-hil-no-tabs' in n.attrs for n in parsed.root.walk())
-    if len(chapters) < 3 or explicit_tabs or len(chapters) != len(nodes):
-        return
-    recommended = 'long' if no_tabs else 'tab'
-    tabs = Node('section', [('class', 'hil-tabs'), ('data-hil-tabs', ''), ('data-recommended-mode', recommended), ('aria-label', '章节阅读')], parsed.root)
-    tablist = Node('div', [('class', 'hil-tablist'), ('role', 'tablist'), ('aria-label', '章节')], tabs)
-    panels = Node('div', [('class', 'hil-tabpanels')], tabs)
-    for i, chapter in enumerate(chapters, 1):
-        heading = next((c for c in chapter.walk() if c.tag == 'h2'), None)
-        label = heading.text().strip() if heading else f'第 {i} 章'
-        tab_id, panel_id = f'hil-tab-{i}', chapter.attrs.get('id') or f'hil-panel-{i}'
-        chapter.attrs['id'] = panel_id
-        chapter.attrs['role'] = 'tabpanel'
-        chapter.attrs['aria-labelledby'] = tab_id
-        button = Node('button', [('type','button'), ('role','tab'), ('id',tab_id), ('aria-controls',panel_id), ('aria-selected','true' if i == 1 else 'false')], tablist)
-        button.children.append(label)
-        tablist.children.append(button)
-        panels.children.append(chapter)
-    tabs.children.extend([tablist, panels])
-    parsed.root.children = [tabs]
+    """Keep every chapter in normal flow; migrate the previous HIL tab scaffold."""
+    groups = [n for n in parsed.root.walk() if n.has('hil-tabs') or 'data-hil-tabs' in n.attrs]
+    for group in groups:
+        navigation = [n for n in group.walk() if n.attrs.get('role') == 'tablist' or n.has('hil-tab-controls')
+                      or any(key in n.attrs for key in ('data-hil-tab-prev', 'data-hil-tab-next', 'data-hil-tab-status'))]
+        removed_ids = {child.attrs['id'] for n in navigation for child in [n, *n.walk()] if child.attrs.get('id')}
+        for node in navigation:
+            if node.parent and node in node.parent.children:
+                node.parent.children.remove(node)
+        for node in [group, *group.walk()]:
+            classes = [c for c in (node.attrs.get('class') or '').split() if c not in
+                       ('hil-tabs', 'hil-tabpanels', 'is-ready', 'is-expanded')]
+            if 'class' in node.attrs:
+                if classes: node.attrs['class'] = ' '.join(classes)
+                else: node.attrs.pop('class')
+            for key in ('data-hil-tabs', 'data-hil-no-tabs', 'data-recommended-mode'):
+                node.attrs.pop(key, None)
+            if node.attrs.get('role') == 'tabpanel':
+                node.attrs.pop('role')
+                node.attrs.pop('hidden', None)
+                if node.attrs.get('aria-labelledby') in removed_ids:
+                    node.attrs.pop('aria-labelledby')
+    for node in parsed.root.walk():
+        if node.tag == 'section' and any(isinstance(c, Node) and c.has('section-head') for c in node.children):
+            node.attrs['class'] = ' '.join(dict.fromkeys((node.attrs.get('class') or '').split() + ['section-panel']))
+
 
 def build(content, title, summary='', category='', meta='', footer='', toc='auto', extra_css='', lang='zh-CN'):
     parsed = Parser(content)
@@ -247,24 +231,31 @@ def build(content, title, summary='', category='', meta='', footer='', toc='auto
             target.attrs['id'] = unique_id(used, 'hil-section-' + str(i + 1))
         if not any(k == target.attrs['id'] for k, _ in entries):
             entries.append((target.attrs['id'], heading.attrs.get('data-toc-label') or target.attrs.get('data-toc-label') or heading.text().strip()))
-    has_tabs = any(n.has('hil-tabs') for n in nodes)
     show_toc = toc == 'always' or (toc == 'auto' and len(entries) >= 2)
     if show_toc and not entries:
         raise ValueError('要求目录，但正文没有 h2；请提供实际章节或选择 --toc none。')
     nav = ''
     if show_toc:
-        # Keep the TOC in the initial HTML: tab mode collapses it with a class once the script runs,
-        # so a failed script still leaves navigation reachable.
-        tab_toc_attrs = ' data-hil-tab-toc' if has_tabs else ''
-        nav = '<nav class="toc"' + tab_toc_attrs + ' aria-label="文档目录"><strong>阅读目录</strong><ul>'
+        # Keep navigation usable before enhancement and when scripts are disabled.
+        nav = '<nav class="toc" aria-label="文档目录"><strong>章节导航</strong><ul>'
         for i, (key, label) in enumerate(entries, 1):
-            nav += '<li><a href="#' + escape(key, quote=True) + '"><span aria-hidden="true">' + f'{i:02d}' + '</span>' + escape(label) + '</a></li>'
+            nav += '<li><a href="#' + escape(key, quote=True) + '"><span class="toc-number" aria-hidden="true">' + f'{i:02d}' + '</span><span class="toc-label">' + escape(label) + '</span></a></li>'
         nav += '</ul></nav>'
     template = (Path(__file__).resolve().parent.parent / 'assets/report.html').read_text(encoding='utf-8')
     template = template.replace('lang="zh-CN"', 'lang="' + escape(lang, quote=True) + '"')
     if lang.lower().startswith('en'):
-        translations = {'收起目录':'Hide contents', '展开目录':'Show contents', '阅读操作':'Reading controls', '长文模式':'Long-form mode', 'Tab 模式':'Tab mode', '展开全部细节':'Expand details', '收起全部细节':'Collapse details', '图示暂时无法显示，请阅读图示说明；需要时可展开源码。':'Diagram unavailable. Read its description or expand the source.', '文档目录':'Document contents', '阅读目录':'Contents'}
-        for original, translated in translations.items():
+        translations = {'收起目录':'Hide contents', '展开目录':'Show contents', '阅读操作':'Reading controls',
+                        '展开全部细节':'Expand details', '收起全部细节':'Collapse details',
+                        '图示暂时无法显示，请阅读图示说明；需要时可展开源码。':'Diagram unavailable. Read its description or expand the source.',
+                        '文档目录':'Document contents', '章节导航':'Contents', '外观设置':'Appearance',
+                        '切换到浅色模式':'Switch to light mode', '切换到深色模式':'Switch to dark mode',
+                        '切换深浅模式':'Toggle light and dark mode', '选择主题色':'Choose theme color',
+                        '预设主题色':'Preset theme colors', '主题色':'Theme color',
+                        '蓝色':'Blue', '靛青':'Indigo', '紫色':'Violet', '玫瑰':'Rose',
+                        '琥珀':'Amber', '翠绿':'Emerald', '青碧':'Teal', '石墨':'Graphite',
+                        '复制当前内容':'Copy current content', '已复制当前内容':'Current content copied',
+                        '复制失败，请手动选择':'Copy failed; select text manually'}
+        for original, translated in sorted(translations.items(), key=lambda item: len(item[0]), reverse=True):
             template = template.replace(original, translated)
             nav = nav.replace(original, translated)
     if re.search(r'</style', extra_css, re.I):
