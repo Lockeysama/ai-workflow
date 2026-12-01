@@ -2,7 +2,7 @@
 
 可安装、可复用、由 Git 管理的个人 AI 工作流技能。每个技能独立放在 `skills/<name>/` 下，包含 `SKILL.md`、必要资源和工具脚本。
 
-四个技能按「判断 → 审查 → 表达」分工，但不会在运行时自动互相调用；只有 HIL 在代码/交付 Review 场景下会按入口协议编排调用 `review-first-principles` 等只读审查视角。一次请求通常只需要其中一个入口。
+五个技能按「判断 → 审查 → 表达」分工，但不会在运行时自动互相调用；只有 HIL 在代码/交付 Review 场景下会按入口协议编排调用 `review-first-principles`、`review-latency`（按需）等只读审查视角。一次请求通常只需要其中一个入口。
 
 更完整的阅读版见生成产物 `outputs/ai-workflow-skills-usage.html`（不纳入版本管理；用仓库内正文 `work/skills-usage-body.html` 重新生成）。
 
@@ -14,6 +14,7 @@
 | Coding Decision Capture | 从编码、调试、评审或接口契约中提取可复用的技术决策，而不是全部实现细节 | Codex：`$coding-decision-capture` |
 | HIL · Human Interface Language | 围绕读者任务组织结论、机制与边界并核对改写保真，同时作为方案与代码 Review 统一只读入口；需要富阅读时生成支持亮暗主题的 HTML 文档 | Codex：`$human-interface-language` |
 | Review First Principles | 从全局第一性原理、反过度设计与反过度防御视角做只读设计审查，给出带成本评估的更优方案建议（默认手动触发，也可由 HIL Review 入口挂载调度） | Codex：`$review-first-principles` |
+| Review Latency | 从运行时执行链路关键路径视角做只读延迟评估，对比改前与改后的结构跳数、阻塞点与带假设前提的延迟量级预估（默认手动触发，由 HIL Review 入口按需挂载调度） | Codex：`$review-latency` |
 
 ### 如何选择
 
@@ -23,6 +24,7 @@
 | 为什么这样实现、这次 PR / 排查里哪些判断以后还能用 | `coding-decision-capture` |
 | 需要同时看到结论、依据、边界、比较，或发起方案/代码 Review | `human-interface-language` |
 | 单独用第一性原理检查设计是否合理、有无过度设计或过度防御 | `review-first-principles` |
+| 单独评估改动对执行链路关键路径与前后延迟的影响 | `review-latency` |
 
 短答留在对话里。HIL 的内容协议可独立使用：复杂分析先明确读者任务，最终回答前核对结论、依据、条件和信息保真；点名 HIL 不强制生成 HTML，指定格式优先。HTML 分支统一为连续长文，左下角用图标切换 8 套主题色（默认蓝色）与深浅模式，并分别记住选择；桌面章节导航固定在左侧、文字右对齐，窄屏目录图标与外观图标并排。模板采用暖灰底色、克制的深色渐变、小圆角与语义配色，主题切换不改变折叠状态。结构错误阻止生成，内容或布局提示不阻止；发现问题修复后复查。
 
@@ -38,6 +40,7 @@
 # Codex：$CODEX_HOME/skills；未设置时为 ~/.codex/skills
 python3 scripts/install.py --agent codex
 python3 scripts/install.py --agent codex review-first-principles
+python3 scripts/install.py --agent codex review-latency
 python3 scripts/install.py --agent codex cognitive-settlement
 python3 scripts/install.py --agent codex coding-decision-capture
 
@@ -70,7 +73,7 @@ python3 scripts/install.py --agent codex --replace human-interface-language
 
 ### 兼容范围
 
-`SKILL.md` 和相对资源路径是技能主体，`agents/openai.yaml` 是 Codex 元数据。HIL 和 CDC 允许隐式调用；Cognitive Settlement 与 Review First Principles 设为手动调用（`disable-model-invocation: true` 与 `allow_implicit_invocation: false`）。Claude Code、Cursor 及其他工具是否支持自动发现、调用语法、预览和 Python 执行，以各自宿主为准；本项目提供目录安装能力，不承诺所有工具体验相同。未配置专属插件 manifest、MCP 或市场注册；使用标准技能目录安装。
+`SKILL.md` 和相对资源路径是技能主体，`agents/openai.yaml` 是 Codex 元数据。HIL 和 CDC 允许隐式调用；Cognitive Settlement、Review First Principles 与 Review Latency 设为手动调用（`disable-model-invocation: true` 与 `allow_implicit_invocation: false`）。Claude Code、Cursor 及其他工具是否支持自动发现、调用语法、预览和 Python 执行，以各自宿主为准；本项目提供目录安装能力，不承诺所有工具体验相同。未配置专属插件 manifest、MCP 或市场注册；使用标准技能目录安装。
 
 ## 使用
 
@@ -83,6 +86,8 @@ Codex 中可以直接说：
 > 请使用 $human-interface-language 比较这些方案，保留关键依据、适用条件和不确定性，并在有助于阅读时生成 HTML。
 
 > 请使用 $review-first-principles 从全局第一性原理、反过度设计与反过度防御视角审查当前变更，并在存在显著更优方案时给出改造成本评估。
+
+> 请使用 $review-latency 评估当前变更对运行时执行链路关键路径的影响，并对比改前与改后的延迟变化预估。
 
 Cursor / Claude 把 `$技能名` 换成技能名即可。材料不足时允许「尚不能判断」或沉底，不要为填模板编造依据、风险或行动。
 

@@ -42,9 +42,9 @@
         <p class="stat-sub">核心变更模块达标数</p>
       </div>
       <div class="stat-card warn">
-        <div class="stat-head"><span class="stat-name">四轴审查</span><span class="badge sev-p2">4 轴已跑</span></div>
-        <div class="stat-num">4</div>
-        <p class="stat-sub">Defect · Standards · Spec · First-Principles</p>
+        <div class="stat-head"><span class="stat-name">审查维度</span><span class="badge sev-p2">5 轴已跑</span></div>
+        <div class="stat-num">5</div>
+        <p class="stat-sub">Defect · Standards · Spec · First-Principles · Latency（按需）</p>
       </div>
     </div>
 
@@ -180,6 +180,32 @@
         </details>
       </figure>
     </section>
+
+    <section class="subsection">
+      <h3>执行链路延迟评估（改前 vs 改后，触及运行时链路时保留）</h3>
+      <p class="takeaway">概括关键路径的串行跳数/阻塞点变化与总体预估方向（持平 / 降低 / 升高）；纯文档或静态改动时删除本小节并在「影响与验证」注明跳过。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="执行链路改前改后延迟对比表，可横向滚动">
+        <table>
+          <caption>严格区分「实测」与「静态估算（含假设前提）」，禁止无依据编造精确毫秒数</caption>
+          <thead>
+            <tr>
+              <th scope="col">执行环节</th>
+              <th scope="col">改前（Before）</th>
+              <th scope="col">改后（After）</th>
+              <th scope="col">预估延迟变化与依据</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">核心主链路</th>
+              <td>1 次 DB 查询 + 1 次 RPC</td>
+              <td>1 次 DB 查询 + 2 次并发 RPC</td>
+              <td>静态估算：关键路径跳数持平，P99 取决于较慢 RPC（按同机房典型 RTT 约 +0~5ms，无额外串行阻塞）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -280,6 +306,7 @@
         <button type="button" class="filter-btn" data-filter-axis="standards" aria-pressed="false">Standards</button>
         <button type="button" class="filter-btn" data-filter-axis="spec" aria-pressed="false">Spec</button>
         <button type="button" class="filter-btn" data-filter-axis="first-principles" aria-pressed="false">First-Principles</button>
+        <button type="button" class="filter-btn" data-filter-axis="latency" aria-pressed="false">Latency</button>
       </div>
       <span class="filter-count" data-filter-count></span>
     </div>

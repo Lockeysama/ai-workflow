@@ -23,7 +23,7 @@ class ReviewFirstPrinciplesTests(unittest.TestCase):
 
     def test_core_review_pillars_and_readonly_boundary(self):
         skill_text = (RFP / 'SKILL.md').read_text(encoding='utf-8')
-        for marker in ('第一性原理', '反过度设计', '反过度防御', 'Blocker', 'Advisory', '只读审查'):
+        for marker in ('第一性原理', '反过度设计', '反过度防御', '避免评审结果自身过度防御、过度设计', 'Blocker', 'Advisory', '只读审查'):
             with self.subTest(marker=marker):
                 self.assertIn(marker, skill_text)
 

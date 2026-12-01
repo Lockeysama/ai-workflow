@@ -88,6 +88,15 @@ class InstallTests(unittest.TestCase):
         )
         self.assertTrue((self.destination / skill_name / 'agents' / 'openai.yaml').is_file())
 
+    def test_install_review_latency(self):
+        skill_name = 'review-latency'
+        installer.install(skill_name, self.destination)
+        self.assertEqual(
+            installer.inventory(ROOT / 'skills' / skill_name),
+            installer.inventory(self.destination / skill_name),
+        )
+        self.assertTrue((self.destination / skill_name / 'agents' / 'openai.yaml').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()

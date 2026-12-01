@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review Latency"
+  short_description: "从运行时执行链路关键路径视角做只读延迟评估，对比改前与改后的结构跳数与量级预估"
+  default_prompt: "请使用 $review-latency 对当前变更做执行链路延迟评估（只读不落库），对比改前与改后的关键路径变化与预估延迟差异。"
+policy:
+  allow_implicit_invocation: false

@@ -100,11 +100,15 @@ class ProtocolDocTests(unittest.TestCase):
             '用户显式传入路径', 'lt-xxx', '只报警告，不阻断', '总体需求基线',
             '四维变更对比清单', '实际运行流程图', '交互时序图', '从全局到细节', '按严重等级分色降序排列', '轻筛选',
             '评审总览', '整体方案与运行流程', '需求对齐与模块对比', '问题清单', '影响与验证',
-            '../code-review/SKILL.md', '../review-first-principles/SKILL.md', '内联最小降级标准',
+            '../code-review/SKILL.md', '../review-first-principles/SKILL.md', '../review-latency/SKILL.md', '内联最小降级标准',
+            '按需自动挂载', '执行链路延迟评估', '避免评审结果过度防御、过度设计',
             'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, text)
+        body_tpl = (HIL / 'assets' / 'code-review-body.html').read_text(encoding='utf-8')
+        self.assertIn('data-filter-axis="latency"', body_tpl)
+        self.assertIn('执行链路延迟评估', body_tpl)
         generation = (HIL / 'references' / 'generation.md').read_text(encoding='utf-8')
         self.assertIn('.hil/{entry}/', generation)
 
