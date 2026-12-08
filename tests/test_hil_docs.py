@@ -86,13 +86,27 @@ class ProtocolDocTests(unittest.TestCase):
 
     def test_code_review_entry_and_template_are_reachable(self):
         entry_doc = HIL / 'references' / 'code-review-entry.md'
+        spec_entry_doc = HIL / 'references' / 'spec-review-entry.md'
         body_tpl = HIL / 'assets' / 'code-review-body.html'
         self.assertTrue(entry_doc.is_file())
+        self.assertTrue(spec_entry_doc.is_file())
         self.assertTrue(body_tpl.is_file())
         for path in (HIL / 'SKILL.md', HIL / 'references' / 'review-document.md'):
             with self.subTest(entry=path.name):
                 self._assert_links_to(path, entry_doc)
+                self._assert_links_to(path, spec_entry_doc)
+        self._assert_links_to(entry_doc, spec_entry_doc)
         self._assert_links_to(entry_doc, body_tpl)
+
+    def test_spec_review_entry_covers_adversarial_checks(self):
+        text = (HIL / 'references' / 'spec-review-entry.md').read_text(encoding='utf-8')
+        for marker in (
+            '只读不落库', '同会话自审隔离', 'N+1 接入方测试', '单向门演进检验', '规模物理账',
+            '真实代码与真实资产实查', '跨仓契约与并行规格冲突核查',
+            '破坏性反例构造', '跨规则合取', '可机检性', '真韧性底线',
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, text)
 
     def test_code_review_entry_preserves_core_boundaries(self):
         text = (HIL / 'references' / 'code-review-entry.md').read_text(encoding='utf-8')
@@ -103,6 +117,9 @@ class ProtocolDocTests(unittest.TestCase):
             '../code-review/SKILL.md', '../review-first-principles/SKILL.md', '../review-latency/SKILL.md', '内联最小降级标准',
             '按需自动挂载', '执行链路延迟评估', '避免评审结果过度防御、过度设计',
             'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
+            '同会话自审隔离红线', '增量复审（R2/R3）防漂移红线', '交付与集成真相核查',
+            '脱离作者单测的外部实证', 'diff 之外三查', '默认参数静默失效与无界状态', '强制独立 Red-Team 驳回关卡',
+            '流程教条过滤', '默认路径爆炸半径天花板', '真韧性底线防误杀', '两阶段隔离', '实质证据自检',
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, text)
@@ -111,6 +128,9 @@ class ProtocolDocTests(unittest.TestCase):
         self.assertIn('执行链路延迟评估', body_tpl)
         generation = (HIL / 'references' / 'generation.md').read_text(encoding='utf-8')
         self.assertIn('.hil/{entry}/', generation)
+        fidelity = (HIL / 'references' / 'review-fidelity.md').read_text(encoding='utf-8')
+        self.assertIn('跨规则合取核对', fidelity)
+        self.assertIn('破坏性反例核对', fidelity)
 
 
 if __name__ == '__main__':

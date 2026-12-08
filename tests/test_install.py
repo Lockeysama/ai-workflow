@@ -60,6 +60,7 @@ class InstallTests(unittest.TestCase):
     def test_codex_environment_and_custom_destination(self):
         with patch.dict(os.environ, {'CODEX_HOME': str(Path(self.temp.name)/'custom-codex')}):
             self.assertEqual(installer.default_destination('codex'), Path(self.temp.name)/'custom-codex'/'skills')
+        self.assertEqual(installer.default_destination('agents'), Path.home()/'.agents'/'skills')
         installer.install(self.name, self.destination/'custom')
         self.assertTrue((self.destination/'custom'/self.name/'SKILL.md').is_file())
 

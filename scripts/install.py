@@ -30,6 +30,8 @@ def default_destination(agent):
         return Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex').expanduser() / 'skills'
     if agent == 'claude':
         return Path.home() / '.claude' / 'skills'
+    if agent == 'agents':
+        return Path.home() / '.agents' / 'skills'
     raise ValueError('未知目标')
 
 
@@ -87,7 +89,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('skill', nargs='?', default='human-interface-language')
     targets = parser.add_mutually_exclusive_group()
-    targets.add_argument('--agent', choices=('codex', 'claude'), default='codex')
+    targets.add_argument('--agent', choices=('codex', 'claude', 'agents'), default='codex')
     targets.add_argument('--dest', type=Path, help='目标 skills 父目录；脚本自动添加技能名')
     parser.add_argument('--replace', action='store_true', help='明确替换不同版本，先备份原目录')
     parser.add_argument('--dry-run', action='store_true', help='只检查和显示，不写文件')
