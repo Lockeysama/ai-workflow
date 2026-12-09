@@ -118,7 +118,8 @@ class ProtocolDocTests(unittest.TestCase):
             '按需自动挂载', '执行链路延迟评估', '避免评审结果过度防御、过度设计',
             'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
             '同会话自审隔离红线', '增量复审（R2/R3）防漂移红线', '交付与集成真相核查',
-            '脱离作者单测的外部实证', 'diff 之外三查', '默认参数静默失效与无界状态', '强制独立 Red-Team 驳回关卡',
+            '脱离作者单测的外部实证', 'diff 之外三查', '默认参数静默失效与无界状态',
+            'Red-Team Reviewer', '驳回剔除', '覆写依据',
             '流程教条过滤', '默认路径爆炸半径天花板', '真韧性底线防误杀', '两阶段隔离', '实质证据自检',
         ):
             with self.subTest(marker=marker):

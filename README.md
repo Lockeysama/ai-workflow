@@ -28,7 +28,7 @@
 
 短答留在对话里。HIL 的内容协议可独立使用：复杂分析先明确读者任务，最终回答前核对结论、依据、条件和信息保真；点名 HIL 不强制生成 HTML，指定格式优先。HTML 分支统一为连续长文，左下角用图标切换 8 套主题色（默认蓝色）与深浅模式，并分别记住选择；桌面章节导航固定在左侧、文字右对齐，窄屏目录图标与外观图标并排。模板采用暖灰底色、克制的深色渐变、小圆角与语义配色，主题切换不改变折叠状态。结构错误阻止生成，内容或布局提示不阻止；发现问题修复后复查。
 
-要求“写/整理一份 Review 文档”时，HIL 默认按[方案沟通的阅读任务](skills/human-interface-language/references/review-document.md)组织：打算做什么、为什么这样做、哪些已实现可复用、哪些需要新增或调整，以及各端如何按协议协作。要求批判性评审 Intent、Spec、Plan 或方案讨论稿时，转入[Spec / Plan / 方案对抗评审入口](skills/human-interface-language/references/spec-review-entry.md)做真实资产实查、反例构造、跨规则合取与规模物理账核查（默认对话/Markdown 轻量直出）。审查已有代码、分支、PR 或交付成果时，则通过[代码与交付 Review 入口](skills/human-interface-language/references/code-review-entry.md)执行同会话自审隔离、交付/CI 真相核查、多视角外部实证与独立 Red-Team 驳回裁决，首轮正式评审按[代码 Review 正文模板](skills/human-interface-language/assets/code-review-body.html)双交付 HTML 阅读版与 Markdown PR 版，增量复审默认轻量直出（不改代码、不直接往 `lt-xxx` 规格仓落库，确认后再按需移交收敛）；其他文档类型沿用原有方式。
+要求“写/整理一份 Review 文档”时，HIL 默认按[方案沟通的阅读任务](skills/human-interface-language/references/review-document.md)组织：打算做什么、为什么这样做、哪些已实现可复用、哪些需要新增或调整，以及各端如何按协议协作。要求批判性评审 Intent、Spec、Plan 或方案讨论稿时，转入[Spec / Plan / 方案对抗评审入口](skills/human-interface-language/references/spec-review-entry.md)做真实资产实查、反例构造、跨规则合取与规模物理账核查（默认对话/Markdown 轻量直出）。审查已有代码、分支、PR 或交付成果时，则通过[代码与交付 Review 入口](skills/human-interface-language/references/code-review-entry.md)执行同会话自审隔离、交付/CI 真相核查、多视角外部实证与独立 `Red-Team Reviewer` 子代理驳回裁决，首轮正式评审按[代码 Review 正文模板](skills/human-interface-language/assets/code-review-body.html)双交付 HTML 阅读版与 Markdown PR 版，增量复审默认轻量直出（不改代码、不直接往 `lt-xxx` 规格仓落库，确认后再按需移交收敛）；其他文档类型沿用原有方式。
 
 ## 安装
 
