@@ -103,7 +103,7 @@ class ProtocolDocTests(unittest.TestCase):
         for marker in (
             '只读不落库', '同会话自审隔离', 'N+1 接入方测试', '单向门演进检验', '规模物理账',
             '真实代码与真实资产实查', '跨仓契约与并行规格冲突核查',
-            '破坏性反例构造', '跨规则合取', '可机检性', '真韧性底线',
+            '破坏性反例构造', '跨规则合取', '可机检性', '真韧性底线', '过度审核审计简报',
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, text)
@@ -119,7 +119,7 @@ class ProtocolDocTests(unittest.TestCase):
             'HTML 阅读版', 'Markdown PR 版', '.hil/code-review/', '不直接向 `lt-xxx`', 'lt-writing-verify',
             '同会话自审隔离红线', '增量复审（R2/R3）防漂移红线', '交付与集成真相核查',
             '脱离作者单测的外部实证', 'diff 之外三查', '默认参数静默失效与无界状态',
-            'Red-Team Reviewer', '驳回剔除', '覆写依据',
+            'Red-Team Reviewer', '驳回剔除', '覆写依据', '过度审核审计简报',
             '流程教条过滤', '默认路径爆炸半径天花板', '真韧性底线防误杀', '两阶段隔离', '实质证据自检',
         ):
             with self.subTest(marker=marker):

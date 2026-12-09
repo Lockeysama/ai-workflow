@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review Request Changes"
+  short_description: "以只读第三方事实仲裁者视角逐条审核他人 PR Request Changes 建议：核查代码事实、反过度设计、反过度防御与设计偏离，输出裁决与回复草稿"
+  default_prompt: "请使用 $review-request-changes 只读核查这份 PR 的 Request Changes 建议：逐条验证是否符合代码实际情况、有无过度设计或过度防御、是否偏离 specs 主仓或本仓设计（无相关文档则跳过本项），输出四选一裁决与回复草稿。"
+policy:
+  allow_implicit_invocation: true
